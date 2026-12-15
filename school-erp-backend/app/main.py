@@ -50,6 +50,7 @@ def on_startup():
     Base.metadata.create_all(bind=engine)
     ensure_schema()
     seed_admin()
+    seed_structure()
 
 
 def ensure_schema():
@@ -91,3 +92,21 @@ def health_check():
 @app.get("/me")
 def read_current_user(current_user: User = Depends(get_current_user)):
     return {"username": current_user.username, "role": current_user.role.value}
+
+
+def seed_structure():
+    import json
+    from sqlalchemy import text
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "seed_data.json")
+    if not os.path.exists(path):
+        return
+    with engine.begin() as conn:
+        if conn.execute(text("select count(*) from school_classes")).scalar():
+            return
+        data = json.load(open(path))
+        for table in ("school_classes", "streams", "subjects"):
+            for row in data.get(table, []):
+                cols = ", ".join(row)
+                marks = ", ".join(":" + c for c in row)
+                conn.execute(text(f"insert into {table} ({cols}) values ({marks})"), row)
+    print("School structure loaded.")

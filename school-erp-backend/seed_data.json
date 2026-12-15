@@ -1,0 +1,349 @@
+{
+ "school_classes": [
+  {
+   "id": 1,
+   "name": "P1",
+   "level_order": 1
+  },
+  {
+   "id": 2,
+   "name": "P2",
+   "level_order": 2
+  },
+  {
+   "id": 3,
+   "name": "P3",
+   "level_order": 3
+  },
+  {
+   "id": 4,
+   "name": "P4",
+   "level_order": 4
+  },
+  {
+   "id": 5,
+   "name": "P5",
+   "level_order": 5
+  },
+  {
+   "id": 6,
+   "name": "P6",
+   "level_order": 6
+  },
+  {
+   "id": 7,
+   "name": "P7",
+   "level_order": 7
+  }
+ ],
+ "streams": [
+  {
+   "id": 1,
+   "school_class_id": 1,
+   "name": "D",
+   "class_teacher_id": null
+  },
+  {
+   "id": 2,
+   "school_class_id": 1,
+   "name": "B",
+   "class_teacher_id": null
+  },
+  {
+   "id": 3,
+   "school_class_id": 2,
+   "name": "D",
+   "class_teacher_id": null
+  },
+  {
+   "id": 4,
+   "school_class_id": 2,
+   "name": "B",
+   "class_teacher_id": null
+  },
+  {
+   "id": 5,
+   "school_class_id": 3,
+   "name": "D",
+   "class_teacher_id": null
+  },
+  {
+   "id": 6,
+   "school_class_id": 3,
+   "name": "B",
+   "class_teacher_id": null
+  },
+  {
+   "id": 7,
+   "school_class_id": 4,
+   "name": "D",
+   "class_teacher_id": null
+  },
+  {
+   "id": 8,
+   "school_class_id": 4,
+   "name": "B",
+   "class_teacher_id": null
+  },
+  {
+   "id": 9,
+   "school_class_id": 5,
+   "name": "D",
+   "class_teacher_id": null
+  },
+  {
+   "id": 10,
+   "school_class_id": 5,
+   "name": "B",
+   "class_teacher_id": null
+  },
+  {
+   "id": 11,
+   "school_class_id": 6,
+   "name": "D",
+   "class_teacher_id": null
+  },
+  {
+   "id": 12,
+   "school_class_id": 6,
+   "name": "B",
+   "class_teacher_id": null
+  },
+  {
+   "id": 13,
+   "school_class_id": 7,
+   "name": "D",
+   "class_teacher_id": null
+  },
+  {
+   "id": 14,
+   "school_class_id": 7,
+   "name": "B",
+   "class_teacher_id": null
+  }
+ ],
+ "subjects": [
+  {
+   "id": 1,
+   "name": "Mathematics",
+   "school_class_id": 1,
+   "full_marks": 100
+  },
+  {
+   "id": 2,
+   "name": "English",
+   "school_class_id": 1,
+   "full_marks": 100
+  },
+  {
+   "id": 5,
+   "name": "Mathematics",
+   "school_class_id": 2,
+   "full_marks": 100
+  },
+  {
+   "id": 6,
+   "name": "English",
+   "school_class_id": 2,
+   "full_marks": 100
+  },
+  {
+   "id": 9,
+   "name": "Mathematics",
+   "school_class_id": 3,
+   "full_marks": 100
+  },
+  {
+   "id": 10,
+   "name": "English",
+   "school_class_id": 3,
+   "full_marks": 100
+  },
+  {
+   "id": 13,
+   "name": "Mathematics",
+   "school_class_id": 4,
+   "full_marks": 100
+  },
+  {
+   "id": 14,
+   "name": "English",
+   "school_class_id": 4,
+   "full_marks": 100
+  },
+  {
+   "id": 15,
+   "name": "Social Studies",
+   "school_class_id": 4,
+   "full_marks": 100
+  },
+  {
+   "id": 16,
+   "name": "Science",
+   "school_class_id": 4,
+   "full_marks": 100
+  },
+  {
+   "id": 17,
+   "name": "Mathematics",
+   "school_class_id": 5,
+   "full_marks": 100
+  },
+  {
+   "id": 18,
+   "name": "English",
+   "school_class_id": 5,
+   "full_marks": 100
+  },
+  {
+   "id": 19,
+   "name": "Social Studies",
+   "school_class_id": 5,
+   "full_marks": 100
+  },
+  {
+   "id": 20,
+   "name": "Science",
+   "school_class_id": 5,
+   "full_marks": 100
+  },
+  {
+   "id": 21,
+   "name": "Mathematics",
+   "school_class_id": 6,
+   "full_marks": 100
+  },
+  {
+   "id": 22,
+   "name": "English",
+   "school_class_id": 6,
+   "full_marks": 100
+  },
+  {
+   "id": 23,
+   "name": "Social Studies",
+   "school_class_id": 6,
+   "full_marks": 100
+  },
+  {
+   "id": 24,
+   "name": "Science",
+   "school_class_id": 6,
+   "full_marks": 100
+  },
+  {
+   "id": 25,
+   "name": "Mathematics",
+   "school_class_id": 7,
+   "full_marks": 100
+  },
+  {
+   "id": 26,
+   "name": "English",
+   "school_class_id": 7,
+   "full_marks": 100
+  },
+  {
+   "id": 27,
+   "name": "Social Studies",
+   "school_class_id": 7,
+   "full_marks": 100
+  },
+  {
+   "id": 28,
+   "name": "Science",
+   "school_class_id": 7,
+   "full_marks": 100
+  },
+  {
+   "id": 29,
+   "name": "Literacy 1",
+   "school_class_id": 1,
+   "full_marks": 100
+  },
+  {
+   "id": 30,
+   "name": "Luganda",
+   "school_class_id": 1,
+   "full_marks": 100
+  },
+  {
+   "id": 31,
+   "name": "Religious Education",
+   "school_class_id": 1,
+   "full_marks": 100
+  },
+  {
+   "id": 32,
+   "name": "Writing",
+   "school_class_id": 1,
+   "full_marks": 50
+  },
+  {
+   "id": 33,
+   "name": "Reading",
+   "school_class_id": 1,
+   "full_marks": 50
+  },
+  {
+   "id": 34,
+   "name": "Literacy 1",
+   "school_class_id": 2,
+   "full_marks": 100
+  },
+  {
+   "id": 35,
+   "name": "Luganda",
+   "school_class_id": 2,
+   "full_marks": 100
+  },
+  {
+   "id": 36,
+   "name": "Religious Education",
+   "school_class_id": 2,
+   "full_marks": 100
+  },
+  {
+   "id": 37,
+   "name": "Writing",
+   "school_class_id": 2,
+   "full_marks": 50
+  },
+  {
+   "id": 38,
+   "name": "Reading",
+   "school_class_id": 2,
+   "full_marks": 50
+  },
+  {
+   "id": 39,
+   "name": "Literacy 1",
+   "school_class_id": 3,
+   "full_marks": 100
+  },
+  {
+   "id": 40,
+   "name": "Luganda",
+   "school_class_id": 3,
+   "full_marks": 100
+  },
+  {
+   "id": 41,
+   "name": "Religious Education",
+   "school_class_id": 3,
+   "full_marks": 100
+  },
+  {
+   "id": 42,
+   "name": "Writing",
+   "school_class_id": 3,
+   "full_marks": 50
+  },
+  {
+   "id": 43,
+   "name": "Reading",
+   "school_class_id": 3,
+   "full_marks": 50
+  }
+ ]
+}
