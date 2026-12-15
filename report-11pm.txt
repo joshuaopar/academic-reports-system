@@ -1,0 +1,734 @@
+=== UpperPrimarySheet.jsx (current) ===
+     111 UpperPrimarySheet.jsx
+// Report for P4 to P7: "REPORT FORM", core subjects out of 400, Division from aggregates.
+import { SheetHeader, NameLine, Field, Write } from "./reportParts";
+
+const ROWS = [
+  ["ENGLISH", /eng/i, true], ["MATHEMATICS", /math|mtc/i, true], ["S.S.T / R.E", /s\.?s\.?t|social/i, true],
+  ["SCIENCE", /^\s*sci/i, true], ["LUGANDA", /luganda/i], ["AGRICULTURE", /agric/i], ["READING", /reading/i], ["WRITING", /writing/i],
+];
+const POINTS = { D1: 1, D2: 2, C3: 3, C4: 4, C5: 5, C6: 6, P7: 7, P8: 8, F9: 9 };
+const divisionFor = (a) => (a <= 12 ? "1" : a <= 23 ? "2" : a <= 29 ? "3" : a <= 34 ? "4" : "U");
+const pick = (list, re) => (list || []).find((x) => re.test(x.subject));
+const summary = (list) => {
+  const core = ROWS.slice(0, 4).map((r) => pick(list, r[1]));
+  const full = core.every(Boolean);
+  return {
+    total: core.some(Boolean) ? core.reduce((t, x) => t + (x ? x.marks : 0), 0) : "",
+    division: full ? divisionFor(core.reduce((t, x) => t + POINTS[x.grade], 0)) : "",
+  };
+};
+
+// Same bands the system uses to grade (calculate_grade) and to work out the division.
+const GRADES = [["D1", "90-100"], ["D2", "80-89"], ["C3", "75-79"], ["C4", "65-74"], ["C5", "60-64"], ["C6", "55-59"], ["P7", "50-54"], ["P8", "40-49"], ["F9", "0-39"]];
+const DIVISIONS = [["DIV 1", "4-12"], ["DIV 2", "13-23"], ["DIV 3", "24-29"], ["DIV 4", "30-34"], ["U", "35-36"]];
+
+function GradingScale() {
+  const cell = { padding: "1px 4px", textAlign: "center", fontSize: 11 };
+  return (
+    <div style={{ marginTop: 8 }}>
+      <b style={{ fontSize: 12 }}>GRADING SCALE</b>
+      <table style={{ marginTop: 2 }}>
+        <tbody>
+          <tr><td style={{ ...cell, fontWeight: 700 }}>GRADE</td>{GRADES.map(([g]) => <td key={g} style={{ ...cell, fontWeight: 700 }}>{g}</td>)}</tr>
+          <tr><td style={{ ...cell, fontWeight: 700 }}>MARKS</td>{GRADES.map(([g, m]) => <td key={g} style={cell}>{m}</td>)}</tr>
+        </tbody>
+      </table>
+      <table style={{ marginTop: 3 }}>
+        <tbody>
+          <tr><td style={{ ...cell, fontWeight: 700 }}>DIVISION</td>{DIVISIONS.map(([d]) => <td key={d} style={{ ...cell, fontWeight: 700 }}>{d}</td>)}</tr>
+          <tr><td style={{ ...cell, fontWeight: 700 }}>AGGREGATES</td>{DIVISIONS.map(([d, a]) => <td key={d} style={cell}>{a}</td>)}</tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default function UpperPrimarySheet({ r, cfg, setCfg }) {
+  const end = summary(r.subjects);
+  const signKey = (label) => `${r.class_name}|${label}`;
+  return (
+    <div className="sheet"><div className="frame">
+      <SheetHeader r={r} title="REPORT FORM" />
+      <NameLine r={r} />
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+        <Field label="DIVISION" value={end.division || "____"} /><Field label="NUMBER OF PUPILS" value={r.out_of} />
+        <Field label="TERM" value={r.term_name.replace(/^term\s*/i, "")} /><Field label="YEAR" value={r.year} /><Field label="CLASS" value={r.class_name} />
+      </div>
+      <table>
+        <thead><tr>{["SUBJECTS", "FULL MARKS", "MARKS GAINED", "AGGREG.", "REMARKS", "SIGN"].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+        <tbody>
+          {ROWS.map(([label, re, core]) => {
+            const x = pick(r.subjects, re);
+            const key = signKey(label);
+            return (
+              <tr key={label}>
+                <td><b>{label}</b></td><td style={{ color: "#b00" }}>{core ? 100 : ""}</td>
+                <td>{x?.marks}</td><td>{x?.grade}</td><td>{x?.remark}</td>
+                <td><input value={cfg.signs[key] || x?.teacher || ""} aria-label={`Initials for ${label}`}
+                  onChange={(e) => setCfg((c) => ({ ...c, signs: { ...c.signs, [key]: e.target.value } }))}
+                  style={{ width: 40, border: "none", font: "inherit" }} /></td>
+              </tr>
+            );
+          })}
+          <tr><td><b>TOTAL</b></td><td style={{ color: "#b00" }}>400</td><td><b>{end.total}</b></td><td /><td /><td /></tr>
+        </tbody>
+      </table>
+
+      <h3 style={{ textAlign: "center", fontSize: 14, margin: "8px 0 4px" }}>MONTHLY - TERM RESULTS</h3>
+      <table>
+        <thead><tr>{["", "ENG", "AGG", "SCI", "AGG", "MTC", "AGG", "SST", "AGG", "TOTAL", "DIVISION"].map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
+        <tbody>
+          {["1", "2"].map((n) => {
+            const list = r.midterm?.[n]?.subjects;
+            const s = summary(list);
+            return (
+              <tr key={n}>
+                <td><b>MONTH {n}</b></td>
+                {[0, 3, 1, 2].flatMap((i) => {
+                  const x = pick(list, ROWS[i][1]);
+                  return [<td key={`${i}m`}>{x?.marks}</td>, <td key={`${i}g`}>{x?.grade}</td>];
+                })}
+                <td>{s.total}</td><td>{s.division}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <GradingScale />
+
+      <Write label="Class Teacher's report:" after="Sign" />
+      <div style={{ position: "relative" }}>
+        <Write label="Head Teacher's report:" after="Sign" />
+        <img src="/head-signature.png" alt="" style={{ position: "absolute", right: 0, bottom: 2, height: 34 }} />
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12 }}>
+        <Field label="Next term commences on" value={cfg.next || "____________"} /><Field label="This term ends on" value={cfg.ends || "____________"} />
+      </div>
+      <Write label="I have read and observed the report:" after="Signature" />
+      <div style={{ textAlign: "center", color: "#b00", fontSize: 18, fontWeight: 700, marginTop: 12 }}>"Determined to succeed"</div>
+    </div></div>
+  );
+}
+
+=== LowerPrimarySheet.jsx (current) ===
+     120 LowerPrimarySheet.jsx
+// Report for P1 to P3: "Termly Assessment Report", Set One / Two / Three, total out of 600.
+import { SheetHeader, NameLine, Field, dotted } from "./reportParts";
+
+const ROWS = [
+  ["ENGLISH", /^\s*eng/i, 100],
+  ["MATHEMATICS", /math|mtc/i, 100],
+  ["LITERACY 1", /literacy/i, 100],
+  ["LUGANDA", /luganda/i, 100],
+  ["RELIGIOUS EDUCATION", /religio|^\s*r\.?e\b/i, 100],
+  ["WRITING", /writing/i, 50],
+  ["READING", /reading/i, 50],
+];
+const GRAND_TOTAL = ROWS.reduce((t, r) => t + r[2], 0); // 600
+
+export function divisionForTotal(total, hasMarks) {
+  if (!hasMarks) return "X";
+  if (total >= 500) return "1";
+  if (total >= 400) return "2";
+  if (total >= 300) return "3";
+  if (total >= 200) return "4";
+  if (total >= 100) return "U";
+  return "X";
+}
+
+// Judged as a percentage of the subject's full marks, so 40/50 counts like 80/100.
+const remarkFor = (marks, full) => {
+  if (marks === undefined || marks === null || marks === "") return "";
+  const p = (Number(marks) / full) * 100;
+  return p >= 90 ? "Excellent" : p >= 80 ? "Very good" : p >= 70 ? "Good"
+    : p >= 60 ? "Fairly good" : p >= 50 ? "Fair" : p >= 40 ? "Weak" : "Needs help";
+};
+
+const pick = (list, re) => (list || []).find((x) => re.test(x.subject));
+const initialsOf = (n = "") => n.split(/\s+/).filter(Boolean).map((w) => w[0]).join("").toUpperCase();
+const money = (v) => (v != null && v !== "" && !isNaN(Number(v)) ? Number(v).toLocaleString("en-US") : "________");
+
+export default function LowerPrimarySheet({ r, cfg, setCfg }) {
+  // Set One and Set Two come from the midterm entries, Set Three is the end-of-term exam.
+  const sets = [r.midterm?.["1"]?.subjects, r.midterm?.["2"]?.subjects, r.subjects];
+  const rows = ROWS.map(([label, re, fallbackFull]) => {
+    const found = sets.map((list) => pick(list, re));
+    return {
+      label,
+      full: found.find((x) => x?.full_marks)?.full_marks ?? fallbackFull,
+      marks: found.map((x) => x?.marks),
+      teacher: found[2]?.teacher || found[0]?.teacher || found[1]?.teacher || "",
+    };
+  });
+  const totals = [0, 1, 2].map((i) => ({
+    has: rows.some((x) => x.marks[i] !== undefined),
+    sum: rows.reduce((t, x) => t + (x.marks[i] !== undefined ? Number(x.marks[i]) : 0), 0),
+  }));
+  const division = divisionForTotal(totals[2].sum, totals[2].has);
+  const termLabel = /^term/i.test(r.term_name) ? r.term_name : `Term ${r.term_name}`;
+
+  return (
+    <div className="sheet"><div className="frame">
+      <SheetHeader r={r} title="TERMLY ASSESSMENT REPORT" />
+      <NameLine r={r} />
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+        <Field label="Class" value={r.class_name} />
+        <Field label="Term" value={termLabel} />
+        <Field label="Academic Year" value={r.year} />
+        <Field label="Date" value={cfg.date || new Date().toLocaleDateString("en-GB")} />
+      </div>
+
+      <table>
+        <thead><tr>{["SUBJECT", "FULL MARKS", "SET ONE", "SET TWO", "SET THREE", "REMARKS", "INITIALS"].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((x) => {
+            const key = `${r.class_name}|${x.label}`;
+            return (
+              <tr key={x.label}>
+                <td><b>{x.label}</b></td>
+                <td style={{ color: "#b00" }}>{x.full}</td>
+                <td>{x.marks[0]}</td><td>{x.marks[1]}</td><td>{x.marks[2]}</td>
+                <td>{remarkFor(x.marks[2], x.full)}</td>
+                <td><input value={cfg.signs[key] ?? initialsOf(x.teacher)} aria-label={`Initials for ${x.label}`}
+                  onChange={(e) => setCfg((c) => ({ ...c, signs: { ...c.signs, [key]: e.target.value } }))}
+                  style={{ width: 40, border: "none", font: "inherit" }} /></td>
+              </tr>
+            );
+          })}
+          <tr>
+            <td><b>TOTAL</b></td><td style={{ color: "#b00" }}>{GRAND_TOTAL}</td>
+            {totals.map((t, i) => <td key={i}><b>{t.has ? t.sum : ""}</b></td>)}
+            <td /><td />
+          </tr>
+        </tbody>
+      </table>
+      <div style={{ textAlign: "right", marginTop: 6 }}>DIV: <b style={{ textDecoration: "underline" }}>{division}</b></div>
+
+      <div style={{ marginTop: 6 }}>
+        <b>GRADING</b>
+        <table style={{ width: "auto", marginTop: 3, fontSize: 12 }}><tbody>
+          <tr><td>500-600</td><td>400-499</td><td>300-399</td><td>200-299</td><td>100-199</td><td>ABSENT</td></tr>
+          <tr><td>DIV 1</td><td>DIV 2</td><td>DIV 3</td><td>DIV 4</td><td>U</td><td>X</td></tr>
+        </tbody></table>
+      </div>
+
+      <div style={{ marginTop: 12 }}>
+        <div style={{ display: "flex", gap: 6 }}><b>CLASS TEACHER'S REMARKS:</b><input style={dotted} /></div>
+        <div style={{ display: "flex", gap: 6, marginTop: 10 }}><input style={dotted} /><b>SIGNATURE:</b><input style={{ ...dotted, flex: "0 0 40mm" }} /></div>
+      </div>
+      <div style={{ marginTop: 12, position: "relative" }}>
+        <div style={{ display: "flex", gap: 6 }}><b>HEAD TEACHER'S COMMENT:</b><input style={dotted} /></div>
+        <div style={{ display: "flex", gap: 6, marginTop: 10 }}><input style={dotted} /><b>SIGNATURE:</b><input style={{ ...dotted, flex: "0 0 40mm" }} /></div>
+        <img src="/head-signature.png" alt="" style={{ position: "absolute", right: 0, bottom: 2, height: 34 }} />
+      </div>
+
+      <div style={{ marginTop: 12 }}><Field label="Next term commences on" value={cfg.next || "____________"} /></div>
+      <div style={{ marginTop: 6 }}>
+        <b style={{ textDecoration: "underline" }}>SCHOOL FEES:</b>
+        <div>DAY: SHS. {money(cfg.dayFee || r.fees?.day)}</div>
+        <div>BOARDERS: SHS. {money(cfg.boarderFee || r.fees?.boarder)}</div>
+      </div>
+      <div style={{ textAlign: "center", color: "#4a1f24", fontSize: 18, fontWeight: 700, marginTop: 14, letterSpacing: 2 }}>"DETERMINED TO SUCCEED"</div>
+    </div></div>
+  );
+}
+
+=== reportParts.jsx (current) ===
+// Shared pieces used by both report layouts (lower and upper primary).
+export const isLowerPrimary = (className = "") =>
+  /^\s*(primary|p\.?)\s*(1|2|3|one|two|three)\s*$/i.test(className);
+
+export const photoSrc = (url) => (url ? `${import.meta.env.VITE_API_URL || ""}${url}` : null);
+
+export const dotted = { flex: 1, border: "none", borderBottom: "1.5px dotted #000", font: "inherit", background: "transparent", minWidth: 0 };
+
+export const Field = ({ label, value }) => (<span>{label}: <b style={{ textDecoration: "underline" }}>{value}</b></span>);
+
+export const Write = ({ label, after }) => (
+  <div style={{ marginTop: 12 }}>
+    <div style={{ display: "flex", gap: 6 }}><b>{label}</b><input style={dotted} /></div>
+    <div style={{ display: "flex", gap: 6, marginTop: 10 }}><input style={dotted} /><b>{after}:</b><input style={{ ...dotted, flex: "0 0 40mm" }} /></div>
+  </div>
+);
+
+// Badge + school name on the left and centre, learner photo on the right.
+export function SheetHeader({ r, title }) {
+  const src = photoSrc(r.student.photo_url);
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <img src="/badge.jpg" alt="School badge" style={{ height: 82 }} />
+      <div style={{ flex: 1, textAlign: "center", fontWeight: 700, lineHeight: 1.7 }}>
+        <div style={{ fontSize: 17 }}>NOVIC DAY AND BOARDING PRIMARY SCHOOL</div>
+        <div>P.O BOX 78, KALUNGU - LUKAYA</div>
+        <div>TEL: 0782-745413 / 0703-236614</div>
+        <div style={{ fontSize: 15, textDecoration: "underline" }}>{title}</div>
+      </div>
+      <div style={{ width: "27mm", height: "33mm", border: "1px solid #333", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, color: "#666", overflow: "hidden", flex: "0 0 auto" }}>
+        {src ? <img src={src} alt="Learner" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "PHOTO"}
+      </div>
+    </div>
+  );
+}
+
+// NAME on the left, ADM NO on the right.
+export const NameLine = ({ r }) => (
+  <div style={{ display: "flex", justifyContent: "space-between", margin: "10px 0 4px" }}>
+    <Field label="NAME" value={r.student.full_name} />
+    <Field label="ADM NO" value={r.student.admission_number || "________"} />
+  </div>
+);
+
+=== CHANGES to Upper since 11:47 PM last night (- old, + current) ===
+--- UpperPrimarySheet.jsx.bak-234744	2026-12-13 23:43:57.000000000 +0300
++++ UpperPrimarySheet.jsx	2026-12-14 11:04:58.000000000 +0300
+@@ -1,72 +1,80 @@
+-import { SheetHeader, NameLine, Field, Write, Initials, pick } from "./reportParts";
++// Report for P4 to P7: "REPORT FORM", core subjects out of 400, Division from aggregates.
++import { SheetHeader, NameLine, Field, Write } from "./reportParts";
+ 
+ const ROWS = [
+   ["ENGLISH", /eng/i, true], ["MATHEMATICS", /math|mtc/i, true], ["S.S.T / R.E", /s\.?s\.?t|social/i, true],
+   ["SCIENCE", /^\s*sci/i, true], ["LUGANDA", /luganda/i], ["AGRICULTURE", /agric/i], ["READING", /reading/i], ["WRITING", /writing/i],
+ ];
+-const SCALE = [
+-  ["D1", "90-100"], ["D2", "80-89"], ["C3", "75-79"], ["C4", "65-74"], ["C5", "60-64"],
+-  ["C6", "55-59"], ["P7", "50-54"], ["P8", "40-49"], ["F9", "0-39"],
+-];
+ const POINTS = { D1: 1, D2: 2, C3: 3, C4: 4, C5: 5, C6: 6, P7: 7, P8: 8, F9: 9 };
+ const divisionFor = (a) => (a <= 12 ? "1" : a <= 23 ? "2" : a <= 29 ? "3" : a <= 34 ? "4" : "U");
++const pick = (list, re) => (list || []).find((x) => re.test(x.subject));
+ const summary = (list) => {
+-  const core = ROWS.slice(0, 4).map((row) => pick(list, row[1]));
++  const core = ROWS.slice(0, 4).map((r) => pick(list, r[1]));
++  const full = core.every(Boolean);
+   return {
+     total: core.some(Boolean) ? core.reduce((t, x) => t + (x ? x.marks : 0), 0) : "",
+-    division: core.every(Boolean) ? divisionFor(core.reduce((t, x) => t + POINTS[x.grade], 0)) : "",
++    division: full ? divisionFor(core.reduce((t, x) => t + POINTS[x.grade], 0)) : "",
+   };
+ };
+ 
++// Same bands the system uses to grade (calculate_grade) and to work out the division.
++const GRADES = [["D1", "90-100"], ["D2", "80-89"], ["C3", "75-79"], ["C4", "65-74"], ["C5", "60-64"], ["C6", "55-59"], ["P7", "50-54"], ["P8", "40-49"], ["F9", "0-39"]];
++const DIVISIONS = [["DIV 1", "4-12"], ["DIV 2", "13-23"], ["DIV 3", "24-29"], ["DIV 4", "30-34"], ["U", "35-36"]];
++
++function GradingScale() {
++  const cell = { padding: "1px 4px", textAlign: "center", fontSize: 11 };
++  return (
++    <div style={{ marginTop: 8 }}>
++      <b style={{ fontSize: 12 }}>GRADING SCALE</b>
++      <table style={{ marginTop: 2 }}>
++        <tbody>
++          <tr><td style={{ ...cell, fontWeight: 700 }}>GRADE</td>{GRADES.map(([g]) => <td key={g} style={{ ...cell, fontWeight: 700 }}>{g}</td>)}</tr>
++          <tr><td style={{ ...cell, fontWeight: 700 }}>MARKS</td>{GRADES.map(([g, m]) => <td key={g} style={cell}>{m}</td>)}</tr>
++        </tbody>
++      </table>
++      <table style={{ marginTop: 3 }}>
++        <tbody>
++          <tr><td style={{ ...cell, fontWeight: 700 }}>DIVISION</td>{DIVISIONS.map(([d]) => <td key={d} style={{ ...cell, fontWeight: 700 }}>{d}</td>)}</tr>
++          <tr><td style={{ ...cell, fontWeight: 700 }}>AGGREGATES</td>{DIVISIONS.map(([d, a]) => <td key={d} style={cell}>{a}</td>)}</tr>
++        </tbody>
++      </table>
++    </div>
++  );
++}
++
+ export default function UpperPrimarySheet({ r, cfg, setCfg }) {
+   const end = summary(r.subjects);
+-  const core = ROWS.slice(0, 4).map((row) => pick(r.subjects, row[1]));
+-  const agg = core.every(Boolean) ? core.reduce((t, x) => t + POINTS[x.grade], 0) : "";
++  const signKey = (label) => `${r.class_name}|${label}`;
+   return (
+-    <div className="sheet upper"><style>{`
+-.sheet.upper .frame table{border:1px solid #9c7f83}
+-.sheet.upper .frame th,.sheet.upper .frame td{border:1px solid #d8c9cb}
+-.sheet.upper .frame th{background:#f6eeee;color:#4a1f24;border-bottom:1px solid #9c7f83}
+-.sheet.upper .frame table.up th{font-size:12px}
+-.sheet.upper .frame tbody tr:nth-child(even) td{background:rgba(201,167,90,.05)}
+-.sheet.upper .frame table.up tbody tr:last-child td{background:#faf4e6;border-top:1px solid #9c7f83}
+-.sheet.upper td input{background:transparent}
+-`}</style><div className="frame">
++    <div className="sheet"><div className="frame">
+       <SheetHeader r={r} title="REPORT FORM" />
+       <NameLine r={r} />
+       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+-        <Field label="DIVISION" value={end.division || "____"} />
+-        <Field label="NUMBER OF PUPILS" value={r.out_of} />
+-        <Field label="TERM" value={r.term_name.replace(/^term\s*/i, "")} />
+-        <Field label="YEAR" value={r.year} />
+-        <Field label="CLASS" value={r.class_name} />
++        <Field label="DIVISION" value={end.division || "____"} /><Field label="NUMBER OF PUPILS" value={r.out_of} />
++        <Field label="TERM" value={r.term_name.replace(/^term\s*/i, "")} /><Field label="YEAR" value={r.year} /><Field label="CLASS" value={r.class_name} />
+       </div>
+-      <table className="up">
++      <table>
+         <thead><tr>{["SUBJECTS", "FULL MARKS", "MARKS GAINED", "AGGREG.", "REMARKS", "SIGN"].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+         <tbody>
+           {ROWS.map(([label, re, core]) => {
+             const x = pick(r.subjects, re);
++            const key = signKey(label);
+             return (
+               <tr key={label}>
+                 <td><b>{label}</b></td><td style={{ color: "#b00" }}>{core ? 100 : ""}</td>
+                 <td>{x?.marks}</td><td>{x?.grade}</td><td>{x?.remark}</td>
+-                <td><Initials r={r} label={label} line={x} cfg={cfg} setCfg={setCfg} /></td>
++                <td><input value={cfg.signs[key] || x?.teacher || ""} aria-label={`Initials for ${label}`}
++                  onChange={(e) => setCfg((c) => ({ ...c, signs: { ...c.signs, [key]: e.target.value } }))}
++                  style={{ width: 40, border: "none", font: "inherit" }} /></td>
+               </tr>
+             );
+           })}
+-          <tr><td><b>TOTAL</b></td><td style={{ color: "#b00" }}>400</td><td><b>{end.total}</b></td><td><b>{agg}</b></td><td /><td /></tr>
++          <tr><td><b>TOTAL</b></td><td style={{ color: "#b00" }}>400</td><td><b>{end.total}</b></td><td /><td /><td /></tr>
+         </tbody>
+       </table>
+-      <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+-        {[["TOTAL MARKS", end.total], ["AGGREGATES", agg], ["DIVISION", end.division]].map(([k, v]) => (
+-          <div key={k} style={{ flex: 1, textAlign: "center", border: "1px solid #9c7f83", borderRadius: 5, padding: 3 }}>
+-            <div style={{ fontSize: 9, letterSpacing: 1, color: "#7a5a5e" }}>{k}</div>
+-            <b style={{ fontSize: 17, color: "#4a1f24" }}>{v === "" ? "-" : v}</b>
+-          </div>
+-        ))}
+-      </div>
++
+       <h3 style={{ textAlign: "center", fontSize: 14, margin: "8px 0 4px" }}>MONTHLY - TERM RESULTS</h3>
+-      <table className="month">
++      <table>
+         <thead><tr>{["", "ENG", "AGG", "SCI", "AGG", "MTC", "AGG", "SST", "AGG", "TOTAL", "DIVISION"].map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
+         <tbody>
+           {["1", "2"].map((n) => {
+@@ -85,25 +93,19 @@
+           })}
+         </tbody>
+       </table>
+-      <div style={{ marginTop: 8, textAlign: "center", fontWeight: 700 }}>GRADING SCALE</div>
+-      <table className="scale" style={{ fontSize: 11 }}>
+-        <tbody>
+-          <tr>{SCALE.map(([g]) => <th key={g}>{g}</th>)}</tr>
+-          <tr>{SCALE.map(([g, range]) => <td key={g}>{range}</td>)}</tr>
+-        </tbody>
+-      </table>
+-      <div style={{ fontSize: 11, marginTop: 3 }}>Aggregates: Div 1 = 4-12, Div 2 = 13-23, Div 3 = 24-29, Div 4 = 30-34, U = 35-36</div>
++
++      <GradingScale />
++
+       <Write label="Class Teacher's report:" after="Sign" />
+       <div style={{ position: "relative" }}>
+-        <Write label="Head Teacher's report:" after="Sign" head />
+-        
++        <Write label="Head Teacher's report:" after="Sign" />
++        <img src="/head-signature.png" alt="" style={{ position: "absolute", right: 0, bottom: 2, height: 34 }} />
+       </div>
+-      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10 }}>
+-        <Field label="Next term commences on" value={cfg.next || "____________"} />
+-        <Field label="This term ends on" value={cfg.ends || "____________"} />
++      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12 }}>
++        <Field label="Next term commences on" value={cfg.next || "____________"} /><Field label="This term ends on" value={cfg.ends || "____________"} />
+       </div>
+       <Write label="I have read and observed the report:" after="Signature" />
+-      <div className="motto" style={{ textAlign: "center", color: "#b00", fontSize: 18, fontWeight: 700, marginTop: 10 }}>"Determined to succeed"</div>
++      <div style={{ textAlign: "center", color: "#b00", fontSize: 18, fontWeight: 700, marginTop: 12 }}>"Determined to succeed"</div>
+     </div></div>
+   );
+ }
+
+=== CHANGES to Lower since 11:53 PM last night (- old, + current) ===
+--- LowerPrimarySheet.jsx.bak-235350	2026-12-13 21:33:13.000000000 +0300
++++ LowerPrimarySheet.jsx	2026-12-14 10:14:46.000000000 +0300
+@@ -1,76 +1,120 @@
+-import { SheetHeader, NameLine, Field, Initials, pick, dotted, Sign } from "./reportParts";
++// Report for P1 to P3: "Termly Assessment Report", Set One / Two / Three, total out of 600.
++import { SheetHeader, NameLine, Field, dotted } from "./reportParts";
+ 
+ const ROWS = [
+-  ["ENGLISH", /eng/i, 100], ["MATHEMATICS", /math|mtc/i, 100], ["LITERACY 1", /lit/i, 100],
+-  ["LUGANDA", /luganda/i, 100], ["RELIGIOUS EDUCATION", /relig|^\s*r\.?\s?e\.?\s*$/i, 100],
+-  ["WRITING", /writ/i, 50], ["READING", /read/i, 50],
++  ["ENGLISH", /^\s*eng/i, 100],
++  ["MATHEMATICS", /math|mtc/i, 100],
++  ["LITERACY 1", /literacy/i, 100],
++  ["LUGANDA", /luganda/i, 100],
++  ["RELIGIOUS EDUCATION", /religio|^\s*r\.?e\b/i, 100],
++  ["WRITING", /writing/i, 50],
++  ["READING", /reading/i, 50],
+ ];
+-const SCALE = [["500-600", "DIV 1"], ["400-499", "DIV 2"], ["300-399", "DIV 3"], ["200-299", "DIV 4"], ["100-199", "U"], ["ABSENT", "X"]];
+-const WORDS = { 1: "One", 2: "Two", 3: "Three" };
+-const className = (n) => n.replace(/^p\.?\s*([123])\b/i, (_, d) => `Primary ${WORDS[d]}`);
+-const division = (t) => (t === "" ? "X" : t >= 500 ? "1" : t >= 400 ? "2" : t >= 300 ? "3" : t >= 200 ? "4" : "U");
+-const totalOf = (list) => {
+-  const got = ROWS.map((row) => pick(list, row[1])).filter(Boolean);
+-  return got.length ? got.reduce((t, x) => t + x.marks, 0) : "";
++const GRAND_TOTAL = ROWS.reduce((t, r) => t + r[2], 0); // 600
++
++export function divisionForTotal(total, hasMarks) {
++  if (!hasMarks) return "X";
++  if (total >= 500) return "1";
++  if (total >= 400) return "2";
++  if (total >= 300) return "3";
++  if (total >= 200) return "4";
++  if (total >= 100) return "U";
++  return "X";
++}
++
++// Judged as a percentage of the subject's full marks, so 40/50 counts like 80/100.
++const remarkFor = (marks, full) => {
++  if (marks === undefined || marks === null || marks === "") return "";
++  const p = (Number(marks) / full) * 100;
++  return p >= 90 ? "Excellent" : p >= 80 ? "Very good" : p >= 70 ? "Good"
++    : p >= 60 ? "Fairly good" : p >= 50 ? "Fair" : p >= 40 ? "Weak" : "Needs help";
+ };
+-const red = { color: "#b00" };
++
++const pick = (list, re) => (list || []).find((x) => re.test(x.subject));
++const initialsOf = (n = "") => n.split(/\s+/).filter(Boolean).map((w) => w[0]).join("").toUpperCase();
++const money = (v) => (v != null && v !== "" && !isNaN(Number(v)) ? Number(v).toLocaleString("en-US") : "________");
+ 
+ export default function LowerPrimarySheet({ r, cfg, setCfg }) {
++  // Set One and Set Two come from the midterm entries, Set Three is the end-of-term exam.
+   const sets = [r.midterm?.["1"]?.subjects, r.midterm?.["2"]?.subjects, r.subjects];
+-  const totals = sets.map(totalOf);
+-  const fee = (key, n) => {
+-    const k = `${r.class_name}|${key}`;
+-    return <input value={cfg.signs[k] ?? (n ? n.toLocaleString() : "")} onChange={(e) => setCfg((c) => ({ ...c, signs: { ...c.signs, [k]: e.target.value } }))} style={{ ...dotted, width: "30mm" }} />;
+-  };
++  const rows = ROWS.map(([label, re, fallbackFull]) => {
++    const found = sets.map((list) => pick(list, re));
++    return {
++      label,
++      full: found.find((x) => x?.full_marks)?.full_marks ?? fallbackFull,
++      marks: found.map((x) => x?.marks),
++      teacher: found[2]?.teacher || found[0]?.teacher || found[1]?.teacher || "",
++    };
++  });
++  const totals = [0, 1, 2].map((i) => ({
++    has: rows.some((x) => x.marks[i] !== undefined),
++    sum: rows.reduce((t, x) => t + (x.marks[i] !== undefined ? Number(x.marks[i]) : 0), 0),
++  }));
++  const division = divisionForTotal(totals[2].sum, totals[2].has);
++  const termLabel = /^term/i.test(r.term_name) ? r.term_name : `Term ${r.term_name}`;
++
+   return (
+-    <div className="sheet lower"><div className="frame">
+-      <style>{`@page lower{size:A4 landscape;margin:0}.sheet.lower{page:lower;width:297mm;height:209mm}.lower .frame{padding:4mm 8mm}.lower th,.lower td{padding:1px 5px}`}</style>
++    <div className="sheet"><div className="frame">
+       <SheetHeader r={r} title="TERMLY ASSESSMENT REPORT" />
+       <NameLine r={r} />
+-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+-        <Field label="Class" value={className(r.class_name)} />
+-        <Field label="Term" value={r.term_name} />
++      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
++        <Field label="Class" value={r.class_name} />
++        <Field label="Term" value={termLabel} />
+         <Field label="Academic Year" value={r.year} />
+-        <Field label="Date" value={cfg.date || "____________"} />
++        <Field label="Date" value={cfg.date || new Date().toLocaleDateString("en-GB")} />
+       </div>
+-      <table className="low">
++
++      <table>
+         <thead><tr>{["SUBJECT", "FULL MARKS", "SET ONE", "SET TWO", "SET THREE", "REMARKS", "INITIALS"].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+         <tbody>
+-          {ROWS.map(([label, re, full]) => {
+-            const found = sets.map((list) => pick(list, re));
++          {rows.map((x) => {
++            const key = `${r.class_name}|${x.label}`;
+             return (
+-              <tr key={label}>
+-                <td><b>{label}</b></td><td style={red}>{full}</td>
+-                {found.map((x, i) => <td key={i}>{x?.marks}</td>)}
+-                <td>{found[2]?.remark}</td>
+-                <td><Initials r={r} label={label} line={found[2]} cfg={cfg} setCfg={setCfg} /></td>
++              <tr key={x.label}>
++                <td><b>{x.label}</b></td>
++                <td style={{ color: "#b00" }}>{x.full}</td>
++                <td>{x.marks[0]}</td><td>{x.marks[1]}</td><td>{x.marks[2]}</td>
++                <td>{remarkFor(x.marks[2], x.full)}</td>
++                <td><input value={cfg.signs[key] ?? initialsOf(x.teacher)} aria-label={`Initials for ${x.label}`}
++                  onChange={(e) => setCfg((c) => ({ ...c, signs: { ...c.signs, [key]: e.target.value } }))}
++                  style={{ width: 40, border: "none", font: "inherit" }} /></td>
+               </tr>
+             );
+           })}
+-          <tr><td><b>TOTAL</b></td><td style={red}>600</td>{totals.map((t, i) => <td key={i}><b>{t}</b></td>)}<td><b>DIV: {division(totals[2])}</b></td><td /></tr>
++          <tr>
++            <td><b>TOTAL</b></td><td style={{ color: "#b00" }}>{GRAND_TOTAL}</td>
++            {totals.map((t, i) => <td key={i}><b>{t.has ? t.sum : ""}</b></td>)}
++            <td /><td />
++          </tr>
+         </tbody>
+       </table>
+-      <div style={{ marginTop: 6, fontWeight: 700 }}>GRADING</div>
+-      <table className="scale">
+-        <tbody>
+-          <tr>{SCALE.map(([range]) => <td key={range}>{range}</td>)}</tr>
+-          <tr>{SCALE.map(([range, d]) => <td key={range}><b>{d}</b></td>)}</tr>
+-        </tbody>
+-      </table>
+-      {["CLASS TEACHER'S REMARKS", "HEAD TEACHER'S COMMENT"].map((label, i) => (
+-        <div key={label} style={{ display: "flex", alignItems: "flex-end", gap: 6, marginTop: 8 }}>
+-          <b>{label}:</b><input style={dotted} />
+-          <b>SIGNATURE:</b>
+-          <Sign img={i === 1} />
+-        </div>
+-      ))}
+-      <div style={{ marginTop: 8 }}><b>Next term commences on: </b><b style={red}>{cfg.next || "____________"}</b></div>
+-      <div style={{ border: "1px solid #333", padding: "3px 8px", marginTop: 6, width: "65mm" }}>
+-        <b><u>SCHOOL FEES:</u></b>
+-        <div><b>DAY:</b> SHS. {fee("day", r.fees?.day)}</div>
+-        <div><b>BOARDERS:</b> SHS. {fee("boarder", r.fees?.boarder)}</div>
++      <div style={{ textAlign: "right", marginTop: 6 }}>DIV: <b style={{ textDecoration: "underline" }}>{division}</b></div>
++
++      <div style={{ marginTop: 6 }}>
++        <b>GRADING</b>
++        <table style={{ width: "auto", marginTop: 3, fontSize: 12 }}><tbody>
++          <tr><td>500-600</td><td>400-499</td><td>300-399</td><td>200-299</td><td>100-199</td><td>ABSENT</td></tr>
++          <tr><td>DIV 1</td><td>DIV 2</td><td>DIV 3</td><td>DIV 4</td><td>U</td><td>X</td></tr>
++        </tbody></table>
++      </div>
++
++      <div style={{ marginTop: 12 }}>
++        <div style={{ display: "flex", gap: 6 }}><b>CLASS TEACHER'S REMARKS:</b><input style={dotted} /></div>
++        <div style={{ display: "flex", gap: 6, marginTop: 10 }}><input style={dotted} /><b>SIGNATURE:</b><input style={{ ...dotted, flex: "0 0 40mm" }} /></div>
++      </div>
++      <div style={{ marginTop: 12, position: "relative" }}>
++        <div style={{ display: "flex", gap: 6 }}><b>HEAD TEACHER'S COMMENT:</b><input style={dotted} /></div>
++        <div style={{ display: "flex", gap: 6, marginTop: 10 }}><input style={dotted} /><b>SIGNATURE:</b><input style={{ ...dotted, flex: "0 0 40mm" }} /></div>
++        <img src="/head-signature.png" alt="" style={{ position: "absolute", right: 0, bottom: 2, height: 34 }} />
++      </div>
++
++      <div style={{ marginTop: 12 }}><Field label="Next term commences on" value={cfg.next || "____________"} /></div>
++      <div style={{ marginTop: 6 }}>
++        <b style={{ textDecoration: "underline" }}>SCHOOL FEES:</b>
++        <div>DAY: SHS. {money(cfg.dayFee || r.fees?.day)}</div>
++        <div>BOARDERS: SHS. {money(cfg.boarderFee || r.fees?.boarder)}</div>
+       </div>
+-      <div style={{ textAlign: "center", color: "#3b5b8c", fontSize: 18, fontWeight: 700, letterSpacing: 3, marginTop: 6 }}>"DETERMINED TO SUCCEED"</div>
++      <div style={{ textAlign: "center", color: "#4a1f24", fontSize: 18, fontWeight: 700, marginTop: 14, letterSpacing: 2 }}>"DETERMINED TO SUCCEED"</div>
+     </div></div>
+   );
+ }
+
+=== What went wrong this morning (- broken version, + current) ===
+--- UpperPrimarySheet.jsx.broken-110458	2026-12-14 11:01:24.000000000 +0300
++++ UpperPrimarySheet.jsx	2026-12-14 11:04:58.000000000 +0300
+@@ -1,52 +1,78 @@
+-import { SheetHeader, NameLine, Field, Write, Initials, pick } from "./reportParts";
++// Report for P4 to P7: "REPORT FORM", core subjects out of 400, Division from aggregates.
++import { SheetHeader, NameLine, Field, Write } from "./reportParts";
+ 
+ const ROWS = [
+   ["ENGLISH", /eng/i, true], ["MATHEMATICS", /math|mtc/i, true], ["S.S.T / R.E", /s\.?s\.?t|social/i, true],
+   ["SCIENCE", /^\s*sci/i, true], ["LUGANDA", /luganda/i], ["AGRICULTURE", /agric/i], ["READING", /reading/i], ["WRITING", /writing/i],
+ ];
+-const SCALE = [
+-  ["D1", "90-100"], ["D2", "80-89"], ["C3", "75-79"], ["C4", "65-74"], ["C5", "60-64"],
+-  ["C6", "55-59"], ["P7", "50-54"], ["P8", "40-49"], ["F9", "0-39"],
+-];
+ const POINTS = { D1: 1, D2: 2, C3: 3, C4: 4, C5: 5, C6: 6, P7: 7, P8: 8, F9: 9 };
+ const divisionFor = (a) => (a <= 12 ? "1" : a <= 23 ? "2" : a <= 29 ? "3" : a <= 34 ? "4" : "U");
++const pick = (list, re) => (list || []).find((x) => re.test(x.subject));
+ const summary = (list) => {
+-  const core = ROWS.slice(0, 4).map((row) => pick(list, row[1]));
++  const core = ROWS.slice(0, 4).map((r) => pick(list, r[1]));
++  const full = core.every(Boolean);
+   return {
+     total: core.some(Boolean) ? core.reduce((t, x) => t + (x ? x.marks : 0), 0) : "",
+-    division: core.every(Boolean) ? divisionFor(core.reduce((t, x) => t + POINTS[x.grade], 0)) : "",
++    division: full ? divisionFor(core.reduce((t, x) => t + POINTS[x.grade], 0)) : "",
+   };
+ };
+ 
++// Same bands the system uses to grade (calculate_grade) and to work out the division.
++const GRADES = [["D1", "90-100"], ["D2", "80-89"], ["C3", "75-79"], ["C4", "65-74"], ["C5", "60-64"], ["C6", "55-59"], ["P7", "50-54"], ["P8", "40-49"], ["F9", "0-39"]];
++const DIVISIONS = [["DIV 1", "4-12"], ["DIV 2", "13-23"], ["DIV 3", "24-29"], ["DIV 4", "30-34"], ["U", "35-36"]];
++
++function GradingScale() {
++  const cell = { padding: "1px 4px", textAlign: "center", fontSize: 11 };
++  return (
++    <div style={{ marginTop: 8 }}>
++      <b style={{ fontSize: 12 }}>GRADING SCALE</b>
++      <table style={{ marginTop: 2 }}>
++        <tbody>
++          <tr><td style={{ ...cell, fontWeight: 700 }}>GRADE</td>{GRADES.map(([g]) => <td key={g} style={{ ...cell, fontWeight: 700 }}>{g}</td>)}</tr>
++          <tr><td style={{ ...cell, fontWeight: 700 }}>MARKS</td>{GRADES.map(([g, m]) => <td key={g} style={cell}>{m}</td>)}</tr>
++        </tbody>
++      </table>
++      <table style={{ marginTop: 3 }}>
++        <tbody>
++          <tr><td style={{ ...cell, fontWeight: 700 }}>DIVISION</td>{DIVISIONS.map(([d]) => <td key={d} style={{ ...cell, fontWeight: 700 }}>{d}</td>)}</tr>
++          <tr><td style={{ ...cell, fontWeight: 700 }}>AGGREGATES</td>{DIVISIONS.map(([d, a]) => <td key={d} style={cell}>{a}</td>)}</tr>
++        </tbody>
++      </table>
++    </div>
++  );
++}
++
+ export default function UpperPrimarySheet({ r, cfg, setCfg }) {
+   const end = summary(r.subjects);
++  const signKey = (label) => `${r.class_name}|${label}`;
+   return (
+     <div className="sheet"><div className="frame">
+       <SheetHeader r={r} title="REPORT FORM" />
+       <NameLine r={r} />
+       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+-        <Field label="DIVISION" value={end.division || "____"} />
+-        <Field label="NUMBER OF PUPILS" value={r.out_of} />
+-        <Field label="TERM" value={r.term_name.replace(/^term\s*/i, "")} />
+-        <Field label="YEAR" value={r.year} />
+-        <Field label="CLASS" value={r.class_name} />
++        <Field label="DIVISION" value={end.division || "____"} /><Field label="NUMBER OF PUPILS" value={r.out_of} />
++        <Field label="TERM" value={r.term_name.replace(/^term\s*/i, "")} /><Field label="YEAR" value={r.year} /><Field label="CLASS" value={r.class_name} />
+       </div>
+       <table>
+         <thead><tr>{["SUBJECTS", "FULL MARKS", "MARKS GAINED", "AGGREG.", "REMARKS", "SIGN"].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+         <tbody>
+           {ROWS.map(([label, re, core]) => {
+             const x = pick(r.subjects, re);
++            const key = signKey(label);
+             return (
+               <tr key={label}>
+                 <td><b>{label}</b></td><td style={{ color: "#b00" }}>{core ? 100 : ""}</td>
+                 <td>{x?.marks}</td><td>{x?.grade}</td><td>{x?.remark}</td>
+-                <td><Initials r={r} label={label} line={x} cfg={cfg} setCfg={setCfg} /></td>
++                <td><input value={cfg.signs[key] || x?.teacher || ""} aria-label={`Initials for ${label}`}
++                  onChange={(e) => setCfg((c) => ({ ...c, signs: { ...c.signs, [key]: e.target.value } }))}
++                  style={{ width: 40, border: "none", font: "inherit" }} /></td>
+               </tr>
+             );
+           })}
+           <tr><td><b>TOTAL</b></td><td style={{ color: "#b00" }}>400</td><td><b>{end.total}</b></td><td /><td /><td /></tr>
+         </tbody>
+       </table>
++
+       <h3 style={{ textAlign: "center", fontSize: 14, margin: "8px 0 4px" }}>MONTHLY - TERM RESULTS</h3>
+       <table>
+         <thead><tr>{["", "ENG", "AGG", "SCI", "AGG", "MTC", "AGG", "SST", "AGG", "TOTAL", "DIVISION"].map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
+@@ -67,25 +93,19 @@
+           })}
+         </tbody>
+       </table>
+-      <div style={{ marginTop: 8, textAlign: "center", fontWeight: 700 }}>GRADING SCALE</div>
+-      <table style={{ textAlign: "center", fontSize: 11 }}>
+-        <tbody>
+-          <tr>{SCALE.map(([g]) => <th key={g}>{g}</th>)}</tr>
+-          <tr>{SCALE.map(([g, range]) => <td key={g}>{range}</td>)}</tr>
+-        </tbody>
+-      </table>
+-      <div style={{ fontSize: 11, marginTop: 3 }}>Aggregates: Div 1 = 4-12, Div 2 = 13-23, Div 3 = 24-29, Div 4 = 30-34, U = 35-36</div>
++
++      <GradingScale />
++
+       <Write label="Class Teacher's report:" after="Sign" />
+       <div style={{ position: "relative" }}>
+         <Write label="Head Teacher's report:" after="Sign" />
+         <img src="/head-signature.png" alt="" style={{ position: "absolute", right: 0, bottom: 2, height: 34 }} />
+       </div>
+-      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10 }}>
+-        <Field label="Next term commences on" value={cfg.next || "____________"} />
+-        <Field label="This term ends on" value={cfg.ends || "____________"} />
++      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12 }}>
++        <Field label="Next term commences on" value={cfg.next || "____________"} /><Field label="This term ends on" value={cfg.ends || "____________"} />
+       </div>

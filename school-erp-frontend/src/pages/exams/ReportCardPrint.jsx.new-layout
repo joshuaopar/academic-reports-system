@@ -1,0 +1,68 @@
+import { useEffect, useState } from "react";
+import { useParams, useSearchParams } from "react-router-dom";
+import { api } from "../../api/client";
+import { isLowerPrimary } from "./reportParts";
+import LowerPrimarySheet from "./LowerPrimarySheet";
+import UpperPrimarySheet from "./UpperPrimarySheet";
+
+const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+
+export default function ReportCardPrint() {
+  const { studentId } = useParams();
+  const [query] = useSearchParams();
+  const [terms, setTerms] = useState([]);
+  const [termId, setTermId] = useState(query.get("term") || "");
+  const [reports, setReports] = useState([]);
+  const [status, setStatus] = useState("Loading...");
+  const [cfg, setCfg] = useState(() => ({ next: "", ends: "", signs: {}, ...load("novic_report") }));
+
+  useEffect(() => { try { localStorage.setItem("novic_report", JSON.stringify(cfg)); } catch { /* no storage */ } }, [cfg]);
+  useEffect(() => {
+    api.get("/academic/terms").then((t) => {
+      setTerms(t);
+      setTermId((old) => old || String((t.find((x) => x.is_current) || t[0])?.id || ""));
+    }).catch((e) => setStatus(e.message));
+  }, []);
+  useEffect(() => {
+    if (!termId) return;
+    let stale = false;
+    setReports([]); setStatus("Loading...");
+    (async () => {
+      const ids = studentId.startsWith("c")
+        ? (await api.get(`/academics/class-roster/${studentId.slice(1)}`)).map((s) => s.id)
+        : studentId.startsWith("s")
+        ? (await api.get(`/marks/stream-roster/${studentId.slice(1)}`)).map((s) => s.id)
+        : [studentId];
+      const all = await Promise.all(ids.map((id) => api.get(`/academics/report/${id}/${termId}`)));
+      if (!stale) { setReports(all); setStatus(all.length ? "" : "No learners in this class."); }
+    })().catch((e) => { if (!stale) setStatus(e.message); });
+    return () => { stale = true; };
+  }, [studentId, termId]);
+
+  return (
+    <div style={{ background: "#e5e7eb", minHeight: "100vh", padding: "12px 0" }}>
+      <style>{`
+        .sheet{width:210mm;height:296mm;box-sizing:border-box;margin:0 auto 12px;background:#fff;color:#000;padding:8mm;font:13px "Times New Roman",serif;break-after:page;overflow:hidden}
+        .frame{height:100%;box-sizing:border-box;border:9px double #4a1f24;padding:8mm}
+        .sheet table{width:100%;border-collapse:collapse}
+        .sheet th,.sheet td{border:1px solid #333;padding:3px 5px;text-align:left}
+        @page{size:A4;margin:0}
+        @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.no-print{display:none!important}body{margin:0}.sheet{margin:0}}
+      `}</style>
+      <div className="no-print" style={{ width: "210mm", margin: "0 auto 12px", display: "flex", gap: 8 }}>
+        <select value={termId} onChange={(e) => setTermId(e.target.value)}>
+          {terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
+        <input placeholder="Next term commences on" value={cfg.next} onChange={(e) => setCfg({ ...cfg, next: e.target.value })} />
+        <input placeholder="Report date" value={cfg.date || ""} onChange={(e) => setCfg({ ...cfg, date: e.target.value })} />
+        <input placeholder="This term ends on" value={cfg.ends} onChange={(e) => setCfg({ ...cfg, ends: e.target.value })} />
+        <button onClick={() => window.print()} disabled={!reports.length}>Print</button>
+        <span>{status}</span>
+      </div>
+
+      {reports.map((r) => (isLowerPrimary(r.class_name)
+        ? <LowerPrimarySheet key={r.student.id} r={r} cfg={cfg} setCfg={setCfg} />
+        : <UpperPrimarySheet key={r.student.id} r={r} cfg={cfg} setCfg={setCfg} />))}
+    </div>
+  );
+}

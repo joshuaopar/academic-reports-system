@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #F6F1E6;
+  color: #1E2A38;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+h1, h2 {
+  font-family: "Fraunces", Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 2px solid #C98A2B;
+  outline-offset: 2px;
+}
+
+/* phone safety: wide tables scroll inside their own box */
+table { display: block; max-width: 100%; overflow-x: auto; }
+img { max-width: 100%; }
+
+/* fit-to-screen rules: long words wrap, inputs never exceed their box, flex/grid children can shrink */
+:where(p, span, label, h1, h2, h3, h4, li, a, button, td, th) { overflow-wrap: anywhere; }
+input, select, textarea { max-width: 100%; }
+:where(.flex, .grid) > * { min-width: 0; }

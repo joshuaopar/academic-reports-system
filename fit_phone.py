@@ -1,0 +1,41 @@
+import base64, gzip, hashlib, sys
+SHA = "f6537b6af7230b122201c81ab257b3821efed932"
+DATA = """
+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
+0fVHBQ1+ROO7qjxYB3xAOUDSfwP/mo+9qhEAAA==
+"""
+try:
+    code = gzip.decompress(base64.b64decode("".join(DATA.split())))
+except Exception:
+    sys.exit("The paste was cut off. Nothing was changed. Paste the whole block again.")
+if hashlib.sha1(code).hexdigest() != SHA:
+    sys.exit("Check failed. Nothing was changed. Paste the whole block again.")
+exec(compile(code, "phone_core", "exec"))

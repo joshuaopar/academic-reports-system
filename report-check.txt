@@ -1,0 +1,336 @@
+=== FILE DATES (newest first) ===
+total 840
+-rw-r--r--  1 extremesales  staff   2187 Dec 13 19:11:43 2026 ClassLinks.jsx
+-rw-r--r--  1 extremesales  staff   7833 Dec 13 21:27:03 2026 ExamsPage.jsx
+-rw-r--r--  1 extremesales  staff   6625 Dec 13 21:23:35 2026 ExamsPage.jsx.bak212335
+-rw-r--r--  1 extremesales  staff   7175 Dec 13 21:27:03 2026 ExamsPage.jsx.bak212703
+-rw-r--r--  1 extremesales  staff   8715 Nov 10 03:56:57 2026 ExamsPage.jsx.before-20261213-181948
+-rw-r--r--  1 extremesales  staff   6046 Dec 13 18:19:48 2026 ExamsPage.jsx.before-20261213-182615
+-rw-r--r--  1 extremesales  staff   6230 Dec 13 18:26:15 2026 ExamsPage.jsx.before-link-20261213-184520
+-rw-r--r--  1 extremesales  staff   5895 Dec 14 10:14:46 2026 LowerPrimarySheet.jsx
+-rw-r--r--  1 extremesales  staff   4153 Dec 13 21:33:13 2026 LowerPrimarySheet.jsx.bak-235350
+-rw-r--r--  1 extremesales  staff   4280 Dec 13 21:33:13 2026 LowerPrimarySheet.jsx.bak213313
+-rw-r--r--  1 extremesales  staff   2541 Dec 13 18:35:55 2026 MarksPanel.jsx
+-rw-r--r--  1 extremesales  staff   3612 Dec 13 18:26:15 2026 MarksPanel.jsx.before-staff-20261213-183555
+-rw-r--r--  1 extremesales  staff   5924 Dec 11 13:07:25 2026 MidtermEntry.jsx
+-rw-r--r--  1 extremesales  staff   5924 Dec 11 13:07:23 2026 MidtermEntry.jsx.bak
+-rw-r--r--@ 1 extremesales  staff   3992 Dec 14 10:14:46 2026 ReportCardPrint.jsx
+-rw-r--r--  1 extremesales  staff   7493 Dec 10 23:14:31 2026 ReportCardPrint.jsx.bak
+-rw-r--r--@ 1 extremesales  staff   8438 Dec 13 23:14:47 2026 ReportCardPrint.jsx.bak-234529
+-rw-r--r--@ 1 extremesales  staff   8852 Dec 13 23:45:29 2026 ReportCardPrint.jsx.bak-234744
+-rw-r--r--  1 extremesales  staff  14497 Dec 11 12:07:48 2026 ReportCardPrint.jsx.bak2
+-rw-r--r--@ 1 extremesales  staff   3691 Dec 13 21:24:46 2026 ReportCardPrint.jsx.bak212446
+-rw-r--r--@ 1 extremesales  staff   3706 Dec 13 21:33:13 2026 ReportCardPrint.jsx.bak213313
+-rw-r--r--@ 1 extremesales  staff   4629 Dec 13 21:44:31 2026 ReportCardPrint.jsx.bak214431
+-rw-r--r--@ 1 extremesales  staff   6256 Dec 13 21:52:13 2026 ReportCardPrint.jsx.bak215213
+-rw-r--r--  1 extremesales  staff  14497 Dec 10 23:21:35 2026 ReportCardPrint.jsx.bak3
+-rw-r--r--@ 1 extremesales  staff  15326 Dec 11 18:21:07 2026 ReportCardPrint.jsx.bak4
+-rw-r--r--@ 1 extremesales  staff  15326 Dec 11 18:24:07 2026 ReportCardPrint.jsx.before-20261213-181948
+-rw-r--r--@ 1 extremesales  staff   7375 Dec 13 21:52:13 2026 ReportCardPrint.jsx.before-classic-20261213-231447
+-rw-r--r--@ 1 extremesales  staff   8893 Dec 14 10:07:05 2026 ReportCardPrint.jsx.before-reports
+-rw-r--r--@ 1 extremesales  staff   8580 Dec 13 18:19:48 2026 ReportCardPrint.jsx.before-staff-20261213-183555
+-rw-r--r--@ 1 extremesales  staff   3691 Dec 13 21:05:44 2026 ReportCardPrint.jsx.new-layout
+-rw-r--r--  1 extremesales  staff   6188 Dec 14 10:28:33 2026 ReportsTab.jsx
+-rw-r--r--  1 extremesales  staff   2967 Dec 13 19:11:43 2026 StreamReview.jsx
+-rw-r--r--  1 extremesales  staff  17368 Dec 13 19:56:13 2026 StreamSheet.jsx
+-rw-r--r--  1 extremesales  staff   5688 Dec 14 11:04:58 2026 UpperPrimarySheet.jsx
+-rw-r--r--  1 extremesales  staff   5688 Dec 14 10:56:54 2026 UpperPrimarySheet.jsx.bak-105654
+-rw-r--r--  1 extremesales  staff   4421 Dec 14 10:59:44 2026 UpperPrimarySheet.jsx.bak-105944
+-rw-r--r--  1 extremesales  staff   4472 Dec 13 23:27:37 2026 UpperPrimarySheet.jsx.bak-232737
+-rw-r--r--  1 extremesales  staff   5810 Dec 13 23:28:59 2026 UpperPrimarySheet.jsx.bak-233011
+-rw-r--r--  1 extremesales  staff   6429 Dec 13 23:30:11 2026 UpperPrimarySheet.jsx.bak-233146
+-rw-r--r--  1 extremesales  staff   5793 Dec 13 23:31:46 2026 UpperPrimarySheet.jsx.bak-233325
+-rw-r--r--  1 extremesales  staff   4490 Dec 13 23:38:40 2026 UpperPrimarySheet.jsx.bak-233840
+-rw-r--r--  1 extremesales  staff   6579 Dec 13 23:38:40 2026 UpperPrimarySheet.jsx.bak-234127
+-rw-r--r--  1 extremesales  staff   4993 Dec 13 23:41:27 2026 UpperPrimarySheet.jsx.bak-234357
+-rw-r--r--  1 extremesales  staff   5682 Dec 13 23:43:57 2026 UpperPrimarySheet.jsx.bak-234744
+-rw-r--r--  1 extremesales  staff   4403 Dec 14 10:59:44 2026 UpperPrimarySheet.jsx.bak-undo-110124
+-rw-r--r--  1 extremesales  staff   4543 Dec 13 21:33:13 2026 UpperPrimarySheet.jsx.bak213313
+-rw-r--r--  1 extremesales  staff   4543 Dec 14 11:01:24 2026 UpperPrimarySheet.jsx.broken-110458
+-rw-r--r--  1 extremesales  staff   2250 Dec 14 10:14:46 2026 reportParts.jsx
+-rw-r--r--  1 extremesales  staff   2375 Dec 13 21:33:13 2026 reportParts.jsx.bak213313
+-rw-r--r--  1 extremesales  staff   2771 Dec 13 21:52:13 2026 reportParts.jsx.bak215213
+
+=== PUBLIC FOLDER ===
+total 520
+drwxr-xr-x   6 extremesales  staff     192 Dec 11 13:16 .
+drwxr-xr-x  23 extremesales  staff     736 Dec 14 11:05 ..
+-rw-r--r--   1 extremesales  staff      72 Nov 10 02:26 _redirects
+-rw-r--r--@  1 extremesales  staff   80165 Dec 10 22:54 badge.jpg
+-rw-r--r--   1 extremesales  staff  173290 Dec 11 13:16 head-signature.png
+-rw-r--r--   1 extremesales  staff    1497 Jul 18 16:05 vite.svg
+
+=== ReportCardPrint.jsx (full) ===
+      70 school-erp-frontend/src/pages/exams/ReportCardPrint.jsx
+import { useEffect, useState } from "react";
+import { useParams, useSearchParams } from "react-router-dom";
+import { api } from "../../api/client";
+import { isLowerPrimary } from "./reportParts";
+import LowerPrimarySheet from "./LowerPrimarySheet";
+import UpperPrimarySheet from "./UpperPrimarySheet";
+
+const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+
+export default function ReportCardPrint() {
+  const { studentId } = useParams();
+  const [query] = useSearchParams();
+  const [terms, setTerms] = useState([]);
+  const [termId, setTermId] = useState(query.get("term") || "");
+  const [reports, setReports] = useState([]);
+  const [status, setStatus] = useState("Loading...");
+  const [cfg, setCfg] = useState(() => ({ next: "", ends: "", signs: {}, ...load("novic_report") }));
+
+  useEffect(() => { try { localStorage.setItem("novic_report", JSON.stringify(cfg)); } catch { /* no storage */ } }, [cfg]);
+  useEffect(() => {
+    api.get("/academic/terms").then((t) => {
+      setTerms(t);
+      setTermId((old) => old || String((t.find((x) => x.is_current) || t[0])?.id || ""));
+    }).catch((e) => setStatus(e.message));
+  }, []);
+  useEffect(() => {
+    if (!termId) return;
+    let stale = false;
+    setReports([]); setStatus("Loading...");
+    (async () => {
+      const ids = studentId.startsWith("c")
+        ? (await api.get(`/academics/class-roster/${studentId.slice(1)}`)).map((s) => s.id)
+        : studentId.startsWith("s")
+        ? (await api.get(`/marks/stream-roster/${studentId.slice(1)}`)).map((s) => s.id)
+        : [studentId];
+      const all = await Promise.all(ids.map((id) => api.get(`/academics/report/${id}/${termId}`)));
+      if (!stale) { setReports(all); setStatus(all.length ? "" : "No learners in this class."); }
+    })().catch((e) => { if (!stale) setStatus(e.message); });
+    return () => { stale = true; };
+  }, [studentId, termId]);
+
+  return (
+    <div style={{ background: "#e5e7eb", minHeight: "100vh", padding: "12px 0" }}>
+      <style>{`
+        .sheet{width:210mm;height:296mm;box-sizing:border-box;margin:0 auto 12px;background:#fff;color:#000;padding:8mm;font:13px "Times New Roman",serif;break-after:page;overflow:hidden}
+        .frame{height:100%;box-sizing:border-box;border:9px double #4a1f24;padding:8mm}
+        .sheet table{width:100%;border-collapse:collapse}
+        .sheet th,.sheet td{border:1px solid #333;padding:3px 5px;text-align:left}
+        @page{size:A4;margin:0}
+        @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.no-print{display:none!important}body{margin:0}.sheet{margin:0}}
+      `}</style>
+      <div className="no-print" style={{ width: "210mm", margin: "0 auto 12px", display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <select value={termId} onChange={(e) => setTermId(e.target.value)}>
+          {terms.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+        </select>
+        <input placeholder="Next term commences on" value={cfg.next} onChange={(e) => setCfg({ ...cfg, next: e.target.value })} />
+        <input placeholder="Report date" value={cfg.date || ""} onChange={(e) => setCfg({ ...cfg, date: e.target.value })} />
+        <input placeholder="This term ends on" value={cfg.ends} onChange={(e) => setCfg({ ...cfg, ends: e.target.value })} />
+        <input placeholder="Day fees (P1-P3)" value={cfg.dayFee || ""} onChange={(e) => setCfg({ ...cfg, dayFee: e.target.value })} />
+        <input placeholder="Boarders fees (P1-P3)" value={cfg.boarderFee || ""} onChange={(e) => setCfg({ ...cfg, boarderFee: e.target.value })} />
+        <button onClick={() => window.print()} disabled={!reports.length}>Print</button>
+        <span>{status}</span>
+      </div>
+
+      {reports.map((r) => (isLowerPrimary(r.class_name)
+        ? <LowerPrimarySheet key={r.student.id} r={r} cfg={cfg} setCfg={setCfg} />
+        : <UpperPrimarySheet key={r.student.id} r={r} cfg={cfg} setCfg={setCfg} />))}
+    </div>
+  );
+}
+
+=== BACKEND: full_report (whole function) ===
+    return ReportCardOut(
+        student_id=student.id,
+        student_name=student.full_name,
+        term_id=term_id,
+        subjects=subjects,
+        total_marks=total,
+        average_marks=average,
+    )
+
+
+# ---- Full printable report ----
+
+GRADE_POINTS = {"D1": 1, "D2": 2, "C3": 3, "C4": 4, "C5": 5, "C6": 6, "P7": 7, "P8": 8, "F9": 9}
+REMARKS = {"D1": "Excellent!", "D2": "Very good.", "C3": "Good work.", "C4": "Fairly good.",
+           "C5": "Fair.", "C6": "Fair.", "P7": "Weak.", "P8": "Weak.", "F9": "Needs help."}
+CORE_KEYS = ("math", "english", "social", "science")
+
+
+def division_for(agg: int) -> str:
+    if agg <= 12:
+        return "1"
+    if agg <= 23:
+        return "2"
+    if agg <= 29:
+        return "3"
+    if agg <= 34:
+        return "4"
+    return "U"
+
+
+@router.get("/report/{student_id}/{term_id}")
+def full_report(student_id: int, term_id: int, db: Session = Depends(get_db),
+                current_user=Depends(get_current_user)):
+    student = db.query(Student).get(student_id)
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+
+    info = db.execute(text(
+        "select c.id, c.name, s.name from streams s "
+        "join school_classes c on c.id = s.school_class_id where s.id = :sid"
+    ), {"sid": student.stream_id}).first()
+    term = db.execute(text(
+        "select t.name, y.year from terms t "
+        "join academic_years y on y.id = t.academic_year_id where t.id = :t"
+    ), {"t": term_id}).first()
+    if not info or not term:
+        raise HTTPException(status_code=404, detail="Class or term not found")
+
+    rows = db.execute(text(
+        "select r.student_id, r.subject_id, r.marks from exam_results r "
+        "join students st on st.id = r.student_id "
+        "join streams s on s.id = st.stream_id "
+        "where s.school_class_id = :c and r.term_id = :t and st.is_active = 1"
+    ), {"c": info[0], "t": term_id}).all()
+
+    totals, mine = {}, {}
+    for sid, subj, marks in rows:
+        totals[sid] = totals.get(sid, 0.0) + float(marks)
+        if sid == student_id:
+            mine[subj] = float(marks)
+
+    subject_rows = db.execute(text(
+        "select id, name, coalesce(full_marks, 100) from subjects where school_class_id = :c order by id"
+    ), {"c": info[0]}).all()
+    full_of = {sid: fm for sid, _n, fm in subject_rows}
+
+    # School fees = all non-optional vote heads set for this class and term
+    fee = db.execute(text(
+        "select sum(f.day_amount), sum(f.boarder_amount) from fee_structure_items f "
+        "join vote_heads v on v.id = f.vote_head_id "
+        "where f.school_class_id = :c and f.term_id = :t and v.is_optional = 0"
+    ), {"c": info[0], "t": term_id}).first()
+
+    lines, core_points = [], []
+    for sid, name, _fm in subject_rows:
+        if sid not in mine:
+            continue
+        g = calculate_grade(mine[sid])
+        lines.append({"subject": name, "marks": mine[sid], "grade": g, "remark": REMARKS[g], "teacher": initials(db, sid),
+                      "full_marks": full_of[sid]})
+        if any(k in name.lower() for k in CORE_KEYS):
+            core_points.append(GRADE_POINTS[g])
+
+    my_total = sum(mine.values())
+    position = out_of = None
+    if mine:
+        position = 1 + sum(1 for t in totals.values() if t > my_total)
+        out_of = len(totals) + (0 if student_id in totals else 1)
+
+    aggregates = division = None
+    if len(core_points) == 4:
+        aggregates = sum(core_points)
+        division = division_for(aggregates)
+
+    mid = {}
+    for n in (1, 2):
+        mrows = db.execute(text(
+            "select subject_id, marks from midterm_results "
+            "where student_id = :s and term_id = :t and set_number = :n"
+        ), {"s": student_id, "t": term_id, "n": n}).all()
+        got = {sj: float(m) for sj, m in mrows}
+        mlines, mcore = [], []
+        for subj_id, subj_name, _fm in subject_rows:
+            if subj_id not in got:
+                continue
+            g = calculate_grade(got[subj_id])
+            mlines.append({"subject": subj_name, "marks": got[subj_id], "grade": g,
+                           "full_marks": full_of[subj_id]})
+            if any(k in subj_name.lower() for k in CORE_KEYS):
+                mcore.append(GRADE_POINTS[g])
+        full4 = len(mcore) == 4
+        mid[str(n)] = {
+            "subjects": mlines,
+            "average": r1(sum(got.values()) / len(mlines)) if mlines else None,
+            "aggregates": sum(mcore) if full4 else None,
+            "division": division_for(sum(mcore)) if full4 else None,
+        }
+
+    return {
+        "student": {
+            "id": student.id, "full_name": student.full_name,
+            "admission_number": student.admission_number, "lin": student.lin,
+            "house": student.house, "sex": student.sex, "photo_url": student.photo_url,
+        },
+        "class_name": info[1], "stream_name": info[2],
+        "term_name": term[0], "year": term[1],
+        "subjects": lines,
+        "total": my_total,
+        "average": r1(my_total / len(lines)) if lines else None,
+        "position": position, "out_of": out_of,
+        "aggregates": aggregates, "division": division,
+        "midterm": mid,
+        "fees": ({"day": float(fee[0]), "boarder": float(fee[1])} if fee and fee[0] is not None else None),
+    }
+
+
+# ---- Mid-term results ----
+
+from pydantic import BaseModel
+
+
+class MidtermEntry(BaseModel):
+    student_id: int
+    subject_id: int
+    marks: float
+
+
+class MidtermBulk(BaseModel):
+    term_id: int
+    set_number: int
+    entries: List[MidtermEntry]
+
+
+@router.post("/midterm-results", dependencies=[Depends(teacher_roles), Depends(guard)])
+def save_midterm(payload: MidtermBulk, db: Session = Depends(get_db)):
+    if payload.set_number not in (1, 2):
+        raise HTTPException(status_code=400, detail="set_number must be 1 or 2")
+    for e in payload.entries:
+        if e.marks < 0 or e.marks > 100:
+            raise HTTPException(status_code=400, detail="Marks must be between 0 and 100")
+        db.execute(text(
+
+=== OTHER REPORT / PRINT FILES ===
+school-erp-frontend/src/App.jsx.before-link-20261213-184520
+school-erp-frontend/src/App.jsx.bak4
+school-erp-frontend/src/App.jsx.bak3
+school-erp-frontend/src/App.jsx
+school-erp-frontend/src/pages/students/StudentsPage.jsx
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx.bak-undo-110124
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx.bak-105944
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx.bak-233146
+school-erp-frontend/src/pages/exams/ReportsTab.jsx
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx.bak-105654
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx.bak-234127
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx.bak213313
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx.bak-233011
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx.bak-233840
+school-erp-frontend/src/pages/exams/ReportCardPrint.jsx.before-staff-20261213-183555
+school-erp-frontend/src/pages/exams/StreamReview.jsx
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx
+school-erp-frontend/src/pages/exams/ExamsPage.jsx.before-20261213-182615
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx.bak-233325
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx.broken-110458
+school-erp-frontend/src/pages/exams/ExamsPage.jsx.before-link-20261213-184520
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx.bak-234357
+school-erp-frontend/src/pages/exams/StreamSheet.jsx
+school-erp-frontend/src/pages/exams/ExamsPage.jsx.bak212703
+school-erp-frontend/src/pages/exams/ExamsPage.jsx.bak212335
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx.bak-234744
+school-erp-frontend/src/pages/exams/UpperPrimarySheet.jsx.bak-232737
+school-erp-frontend/src/pages/exams/ExamsPage.jsx
+school-erp-frontend/src/App.jsx.before-ui-20261214-103613
+school-erp-frontend/src/App.jsx.before-menu-20261214-103325
+school-erp-frontend/src/App.jsx.before-reportsonly
+20261213-185758
+20261213-191141
+20261213-192625
+20261213-193457
+20261213-194118
+20261214-001433

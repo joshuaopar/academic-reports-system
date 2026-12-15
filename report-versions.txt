@@ -1,0 +1,59 @@
+=== EVERY SAVED VERSION: which features does it have? (counts of matches) ===
+FILE                                                  BYTES MODIFIED      FRAME AGGLN BOXES PHOTO  ADM SCALE
+ReportCardPrint.jsx                                    4995 Dec 14 11:27      3     0     0     0    0     0
+ReportCardPrint.jsx.bak                                7493 Dec 10 23:14      0     0     0     1    0     0
+ReportCardPrint.jsx.bak-234529                         8438 Dec 13 23:14      4     0     0     0    0     0
+ReportCardPrint.jsx.bak-234744                         8852 Dec 13 23:45      4     0     0     0    0     0
+ReportCardPrint.jsx.bak2                              14497 Dec 11 12:07      0     0     0     1    0     0
+ReportCardPrint.jsx.bak212446                          3691 Dec 13 21:24      0     0     0     0    0     0
+ReportCardPrint.jsx.bak213313                          3706 Dec 13 21:33      0     0     0     0    0     0
+ReportCardPrint.jsx.bak214431                          4629 Dec 13 21:44      0     0     0     0    0     0
+ReportCardPrint.jsx.bak215213                          6256 Dec 13 21:52      2     0     0     0    0     0
+ReportCardPrint.jsx.bak3                              14497 Dec 10 23:21      0     0     0     1    0     0
+ReportCardPrint.jsx.bak4                              15326 Dec 11 18:21      0     0     0     1    0     0
+ReportCardPrint.jsx.before-20261213-181948            15326 Dec 11 18:24      0     0     0     1    0     0
+ReportCardPrint.jsx.before-classic-20261213-231447     7375 Dec 13 21:52      3     0     0     0    0     0
+ReportCardPrint.jsx.before-reports                     8893 Dec 14 10:07      4     0     0     0    0     0
+ReportCardPrint.jsx.before-staff-20261213-183555       8580 Dec 13 18:19      0     0     0     0    0     0
+ReportCardPrint.jsx.new-layout                         3691 Dec 13 21:05      0     0     0     0    0     0
+UpperPrimarySheet.jsx                                  4936 Dec 14 11:27      0     1     0     0    0     1
+UpperPrimarySheet.jsx.bak-105654                       5688 Dec 14 10:56      0     0     0     0    0     1
+UpperPrimarySheet.jsx.bak-105944                       4421 Dec 14 10:59      0     1     0     0    0     1
+UpperPrimarySheet.jsx.bak-232737                       4472 Dec 13 23:27      0     1     0     0    0     1
+UpperPrimarySheet.jsx.bak-233011                       5810 Dec 13 23:28      0     0     0     0    0     0
+UpperPrimarySheet.jsx.bak-233146                       6429 Dec 13 23:30      0     0     0     0    0     0
+UpperPrimarySheet.jsx.bak-233325                       5793 Dec 13 23:31      0     0     0     0    0     0
+UpperPrimarySheet.jsx.bak-233840                       4490 Dec 13 23:38      0     1     0     0    0     1
+UpperPrimarySheet.jsx.bak-234127                       6579 Dec 13 23:38      0     0     1     0    0     0
+UpperPrimarySheet.jsx.bak-234357                       4993 Dec 13 23:41      0     1     0     0    0     1
+UpperPrimarySheet.jsx.bak-234744                       5682 Dec 13 23:43      0     1     1     0    0     1
+UpperPrimarySheet.jsx.bak-undo-110124                  4403 Dec 14 10:59      0     1     0     0    0     1
+UpperPrimarySheet.jsx.bak213313                        4543 Dec 13 21:33      0     1     0     0    0     1
+UpperPrimarySheet.jsx.broken-110458                    4543 Dec 14 11:01      0     1     0     0    0     1
+LowerPrimarySheet.jsx                                  5289 Dec 14 11:27      0     0     0     0    0     0
+LowerPrimarySheet.jsx.bak-235350                       4153 Dec 13 21:33      0     0     0     0    0     0
+LowerPrimarySheet.jsx.bak213313                        4280 Dec 13 21:33      0     0     0     0    0     0
+reportParts.jsx                                        3312 Dec 14 11:27      0     0     0     2    2     0
+reportParts.jsx.bak213313                              2375 Dec 13 21:33      0     0     0     3    1     0
+reportParts.jsx.bak215213                              2771 Dec 13 21:52      0     0     0     3    1     0
+
+=== WHICH FILES IMPORT THE REPORT PARTS (current files only) ===
+./App.jsx:4:import ReportCardPrint from "./pages/exams/ReportCardPrint";
+./pages/exams/ReportCardPrint.jsx:4:import { isLowerPrimary } from "./reportParts";
+./pages/exams/ReportCardPrint.jsx:5:import LowerPrimarySheet from "./LowerPrimarySheet";
+./pages/exams/ReportCardPrint.jsx:6:import UpperPrimarySheet from "./UpperPrimarySheet";
+./pages/exams/ReportsTab.jsx:4:import { isLowerPrimary } from "./reportParts";
+./pages/exams/UpperPrimarySheet.jsx:2:import { SheetHeader, NameLine, Field, Write, Initials, pick } from "./reportParts";
+./pages/exams/LowerPrimarySheet.jsx:2:import { SheetHeader, NameLine, Field, Write, Initials, pick } from "./reportParts";
+
+=== App.jsx: report and print routes right now ===
+4:import ReportCardPrint from "./pages/exams/ReportCardPrint";
+71:          <Route path="/print/report/:studentId" element={<ReportCardPrint />} />
+
+=== ReportsTab.jsx imports ===
+2:import { useEffect, useState } from "react";
+3:import { api } from "../../api/client";
+4:import { isLowerPrimary } from "./reportParts";
+
+=== IS THE FRONTEND SERVER RUNNING WITHOUT ERRORS? ===
+frontend answered: HTTP 200

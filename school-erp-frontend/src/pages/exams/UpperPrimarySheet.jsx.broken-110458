@@ -1,0 +1,91 @@
+import { SheetHeader, NameLine, Field, Write, Initials, pick } from "./reportParts";
+
+const ROWS = [
+  ["ENGLISH", /eng/i, true], ["MATHEMATICS", /math|mtc/i, true], ["S.S.T / R.E", /s\.?s\.?t|social/i, true],
+  ["SCIENCE", /^\s*sci/i, true], ["LUGANDA", /luganda/i], ["AGRICULTURE", /agric/i], ["READING", /reading/i], ["WRITING", /writing/i],
+];
+const SCALE = [
+  ["D1", "90-100"], ["D2", "80-89"], ["C3", "75-79"], ["C4", "65-74"], ["C5", "60-64"],
+  ["C6", "55-59"], ["P7", "50-54"], ["P8", "40-49"], ["F9", "0-39"],
+];
+const POINTS = { D1: 1, D2: 2, C3: 3, C4: 4, C5: 5, C6: 6, P7: 7, P8: 8, F9: 9 };
+const divisionFor = (a) => (a <= 12 ? "1" : a <= 23 ? "2" : a <= 29 ? "3" : a <= 34 ? "4" : "U");
+const summary = (list) => {
+  const core = ROWS.slice(0, 4).map((row) => pick(list, row[1]));
+  return {
+    total: core.some(Boolean) ? core.reduce((t, x) => t + (x ? x.marks : 0), 0) : "",
+    division: core.every(Boolean) ? divisionFor(core.reduce((t, x) => t + POINTS[x.grade], 0)) : "",
+  };
+};
+
+export default function UpperPrimarySheet({ r, cfg, setCfg }) {
+  const end = summary(r.subjects);
+  return (
+    <div className="sheet"><div className="frame">
+      <SheetHeader r={r} title="REPORT FORM" />
+      <NameLine r={r} />
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+        <Field label="DIVISION" value={end.division || "____"} />
+        <Field label="NUMBER OF PUPILS" value={r.out_of} />
+        <Field label="TERM" value={r.term_name.replace(/^term\s*/i, "")} />
+        <Field label="YEAR" value={r.year} />
+        <Field label="CLASS" value={r.class_name} />
+      </div>
+      <table>
+        <thead><tr>{["SUBJECTS", "FULL MARKS", "MARKS GAINED", "AGGREG.", "REMARKS", "SIGN"].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+        <tbody>
+          {ROWS.map(([label, re, core]) => {
+            const x = pick(r.subjects, re);
+            return (
+              <tr key={label}>
+                <td><b>{label}</b></td><td style={{ color: "#b00" }}>{core ? 100 : ""}</td>
+                <td>{x?.marks}</td><td>{x?.grade}</td><td>{x?.remark}</td>
+                <td><Initials r={r} label={label} line={x} cfg={cfg} setCfg={setCfg} /></td>
+              </tr>
+            );
+          })}
+          <tr><td><b>TOTAL</b></td><td style={{ color: "#b00" }}>400</td><td><b>{end.total}</b></td><td /><td /><td /></tr>
+        </tbody>
+      </table>
+      <h3 style={{ textAlign: "center", fontSize: 14, margin: "8px 0 4px" }}>MONTHLY - TERM RESULTS</h3>
+      <table>
+        <thead><tr>{["", "ENG", "AGG", "SCI", "AGG", "MTC", "AGG", "SST", "AGG", "TOTAL", "DIVISION"].map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
+        <tbody>
+          {["1", "2"].map((n) => {
+            const list = r.midterm?.[n]?.subjects;
+            const s = summary(list);
+            return (
+              <tr key={n}>
+                <td><b>MONTH {n}</b></td>
+                {[0, 3, 1, 2].flatMap((i) => {
+                  const x = pick(list, ROWS[i][1]);
+                  return [<td key={`${i}m`}>{x?.marks}</td>, <td key={`${i}g`}>{x?.grade}</td>];
+                })}
+                <td>{s.total}</td><td>{s.division}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <div style={{ marginTop: 8, textAlign: "center", fontWeight: 700 }}>GRADING SCALE</div>
+      <table style={{ textAlign: "center", fontSize: 11 }}>
+        <tbody>
+          <tr>{SCALE.map(([g]) => <th key={g}>{g}</th>)}</tr>
+          <tr>{SCALE.map(([g, range]) => <td key={g}>{range}</td>)}</tr>
+        </tbody>
+      </table>
+      <div style={{ fontSize: 11, marginTop: 3 }}>Aggregates: Div 1 = 4-12, Div 2 = 13-23, Div 3 = 24-29, Div 4 = 30-34, U = 35-36</div>
+      <Write label="Class Teacher's report:" after="Sign" />
+      <div style={{ position: "relative" }}>
+        <Write label="Head Teacher's report:" after="Sign" />
+        <img src="/head-signature.png" alt="" style={{ position: "absolute", right: 0, bottom: 2, height: 34 }} />
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10 }}>
+        <Field label="Next term commences on" value={cfg.next || "____________"} />
+        <Field label="This term ends on" value={cfg.ends || "____________"} />
+      </div>
+      <Write label="I have read and observed the report:" after="Signature" />
+      <div style={{ textAlign: "center", color: "#b00", fontSize: 18, fontWeight: 700, marginTop: 10 }}>"Determined to succeed"</div>
+    </div></div>
+  );
+}
