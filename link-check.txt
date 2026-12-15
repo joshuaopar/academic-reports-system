@@ -1,0 +1,17 @@
+== Frontend ==
+HTTP/2 200 
+date: Tue, 15 Dec 2026 12:04:47 GMT
+content-type: text/html; charset=utf-8
+cache-control: public, max-age=0, s-maxage=300
+etag: W/"65da519325f426cf5c6361e31b5413b0"
+== Backend ==
+HTTP/2 404 
+date: Tue, 15 Dec 2026 12:04:48 GMT
+content-type: application/json
+rndr-id: 33ee199f-0c77-4233
+server: cloudflare
+== DNS ==
+Address: 216.24.57.18
+Name:	gcp-us-west1-1.origin.onrender.com.cdn.cloudflare.net
+Address: 216.24.57.16
+

@@ -36,7 +36,7 @@ export default function AcademicHub() {
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition ${
+              className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition ${
                 active.key === t.key ? "bg-white text-ink shadow-card" : "text-muted hover:text-ink"
               }`}
             >
