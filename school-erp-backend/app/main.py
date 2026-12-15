@@ -15,6 +15,7 @@ from app.routers import calendar as school_calendar
 app.include_router(school_calendar.router)
 from app.routers import inventory
 app.include_router(inventory.router)
+os.makedirs("uploads", exist_ok=True)
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 app.include_router(auth.router)
 app.include_router(academic.router)
@@ -47,6 +48,39 @@ app.add_middleware(
 @app.on_event("startup")
 def on_startup():
     Base.metadata.create_all(bind=engine)
+    ensure_schema()
+    seed_admin()
+
+
+def ensure_schema():
+    from sqlalchemy import text, inspect
+    with engine.begin() as conn:
+        conn.execute(text(
+            "create table if not exists midterm_results ("
+            "student_id integer not null, subject_id integer not null, term_id integer not null, "
+            "set_number integer not null check (set_number in (1,2)), marks numeric(5,2) not null, "
+            "unique (student_id, subject_id, term_id, set_number))"))
+    if "full_marks" not in {c["name"] for c in inspect(engine).get_columns("subjects")}:
+        with engine.begin() as conn:
+            conn.execute(text("alter table subjects add column full_marks integer default 100"))
+
+
+def seed_admin():
+    from app.core.database import SessionLocal
+    from app.core.security import hash_password
+    from app.models.people import UserRole
+    password = os.getenv("ADMIN_PASSWORD", "")
+    db = SessionLocal()
+    try:
+        if db.query(User).count() == 0:
+            if len(password) < 10:
+                print("No users yet. Set ADMIN_PASSWORD (10 or more characters) in Render, then redeploy.")
+                return
+            db.add(User(username=os.getenv("ADMIN_USERNAME", "admin"), hashed_password=hash_password(password), role=UserRole.ADMIN))
+            db.commit()
+            print("Admin account created.")
+    finally:
+        db.close()
 
 
 @app.get("/health")

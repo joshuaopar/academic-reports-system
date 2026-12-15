@@ -20,3 +20,14 @@ send-check*.txt
 !.env.example
 school-erp-backend/uploads/*
 !school-erp-backend/uploads/.gitkeep
+
+*.new-layout
+restored.jsx
+src-backup-*
+StreamSheet.bak*
+*.zip
+full_project_export.txt
+export_part*.txt
+render-check.txt
+git-*.txt
+fix2.py
