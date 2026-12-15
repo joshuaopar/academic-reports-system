@@ -176,7 +176,7 @@ def full_report(student_id: int, term_id: int, db: Session = Depends(get_db),
         "select r.student_id, r.subject_id, r.marks from exam_results r "
         "join students st on st.id = r.student_id "
         "join streams s on s.id = st.stream_id "
-        "where s.school_class_id = :c and r.term_id = :t and st.is_active = 1"
+        "where s.school_class_id = :c and r.term_id = :t and st.is_active = true"
     ), {"c": info[0], "t": term_id}).all()
 
     totals, mine = {}, {}
@@ -195,7 +195,7 @@ def full_report(student_id: int, term_id: int, db: Session = Depends(get_db),
     fee = db.execute(text(
         "select sum(f.day_amount), sum(f.boarder_amount) from fee_structure_items f "
         "join vote_heads v on v.id = f.vote_head_id "
-        "where f.school_class_id = :c and f.term_id = :t and v.is_optional = 0"
+        "where f.school_class_id = :c and f.term_id = :t and v.is_optional = false"
     ), {"c": info[0], "t": term_id}).first()
 
     lines, core_points = [], []
@@ -318,7 +318,7 @@ def class_roster(class_id: int, db: Session = Depends(get_db),
     rows = db.execute(text(
         "select st.id, st.full_name, st.admission_number, s.name "
         "from students st join streams s on s.id = st.stream_id "
-        "where s.school_class_id = :c and st.is_active = 1 "
+        "where s.school_class_id = :c and st.is_active = true "
         "order by s.name, st.full_name"
     ), {"c": class_id}).all()
     return [{"id": r[0], "full_name": r[1], "admission_number": r[2], "stream": r[3]} for r in rows]

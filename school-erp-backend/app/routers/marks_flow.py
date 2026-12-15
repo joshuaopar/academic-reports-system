@@ -200,7 +200,7 @@ def stream_sheet(stream_id: int, term_id: int, exam: str,
     term = db.get(Term, term_id)
     learners = db.execute(text(
         "select id, full_name, admission_number from students "
-        "where stream_id = :s and is_active = 1 order by full_name"), {"s": stream_id}).all()
+        "where stream_id = :s and is_active = true order by full_name"), {"s": stream_id}).all()
     ids = [r[0] for r in learners]
     subs = _stream_subjects(db, u, st)
     marks = {}
@@ -276,7 +276,7 @@ def stream_status(term_id: int, exam: str, db: Session = Depends(get_db)):
     classes = {c.id: c.name for c in db.query(SchoolClass).all()}
     done = {r.stream_id: r.status for r in db.query(StreamSheet).filter_by(term_id=term_id, exam=exam)}
     counts = {r[0]: r[1] for r in db.execute(text(
-        "select stream_id, count(*) from students where is_active = 1 group by stream_id")).all()}
+        "select stream_id, count(*) from students where is_active = true group by stream_id")).all()}
     return [{"id": s.id, "name": f"{classes.get(s.school_class_id)} {s.name}",
              "class_id": s.school_class_id, "learners": counts.get(s.id, 0),
              "status": done.get(s.id, "open")}
@@ -287,7 +287,7 @@ def stream_status(term_id: int, exam: str, db: Session = Depends(get_db)):
 def stream_roster(stream_id: int, u: User = Depends(get_current_user), db: Session = Depends(get_db)):
     from sqlalchemy import text
     rows = db.execute(text(
-        "select id from students where stream_id = :s and is_active = 1 order by full_name"),
+        "select id from students where stream_id = :s and is_active = true order by full_name"),
         {"s": stream_id}).all()
     return [{"id": r[0]} for r in rows]
 
@@ -392,3 +392,62 @@ def teacher_of(db, subject_id, stream_id=None):
 def initials(db, subject_id, stream_id=None):
     s = teacher_of(db, subject_id, stream_id)
     return "".join(w[0] for w in s.full_name.split()).upper() if s else ""
+
+
+# ---- Links for class teachers: no sign-in, one secret link per stream ----
+class StreamLink(Base):
+    __tablename__ = "stream_links"
+    stream_id = Column(Integer, primary_key=True)
+    token = Column(String, unique=True, nullable=False)
+    user_id = Column(Integer, nullable=False)
+
+
+def _link_for(db, stream):
+    import secrets
+    row = db.get(StreamLink, stream.id)
+    if not row:
+        user = User(username=f"link-stream-{stream.id}", hashed_password=hash_password(secrets.token_urlsafe(32)),
+                    role=UserRole.CLASS_TEACHER)
+        db.add(user)
+        db.flush()
+        row = StreamLink(stream_id=stream.id, token=secrets.token_urlsafe(24), user_id=user.id)
+        db.add(row)
+    for sub in db.query(Subject).filter(Subject.school_class_id == stream.school_class_id):
+        if not db.get(Assignment, (row.user_id, sub.id)):
+            db.add(Assignment(user_id=row.user_id, subject_id=sub.id))
+        if not db.get(AssignmentStream, (row.user_id, sub.id, stream.id)):
+            db.add(AssignmentStream(user_id=row.user_id, subject_id=sub.id, stream_id=stream.id))
+    return row
+
+
+@router.get("/links", dependencies=[Depends(boss)])
+def stream_links(db: Session = Depends(get_db)):
+    out = []
+    for st in db.query(Stream).order_by(Stream.school_class_id, Stream.name):
+        row = _link_for(db, st)
+        out.append({"id": st.id, "name": f"{db.get(SchoolClass, st.school_class_id).name} {st.name}", "token": row.token})
+    db.commit()
+    return out
+
+
+@router.post("/links/{stream_id}/reset", dependencies=[Depends(boss)])
+def reset_link(stream_id: int, db: Session = Depends(get_db)):
+    import secrets
+    row = _link_for(db, _stream_or_404(db, stream_id))
+    row.token = secrets.token_urlsafe(24)
+    db.get(User, row.user_id).username = f"link-stream-{stream_id}-{secrets.token_hex(3)}"  # ends the old sessions too
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/link-login")
+def link_login(p: dict, db: Session = Depends(get_db)):
+    from datetime import timedelta
+    from app.core.security import create_access_token
+    token = p.get("token") or ""
+    row = db.query(StreamLink).filter(StreamLink.token == token).first() if token else None
+    if not row:
+        raise HTTPException(401, "This link is no longer valid. Ask the admin for a new one.")
+    user = db.get(User, row.user_id)
+    return {"access_token": create_access_token({"sub": user.username}, timedelta(days=14)),
+            "username": user.username, "role": user.role.value, "stream_id": row.stream_id}

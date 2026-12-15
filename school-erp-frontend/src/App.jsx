@@ -1,3 +1,5 @@
+import { useEffect as useLinkEffect, useState as useLinkState } from "react";
+import { api as linkApi } from "./api/client";
 import ResultsHome from "./pages/home/ResultsHome";
 import ExamsPage from "./pages/exams/ExamsPage";
 import MidtermEntry from "./pages/exams/MidtermEntry";
@@ -33,6 +35,19 @@ function ClassLink() {
 
 function SheetLink() {
   const { user } = useAuth();
+  const key = new URLSearchParams(window.location.search).get("k");
+  const [problem, setProblem] = useLinkState("");
+  const exchange = !!key && (!user || (user.username.startsWith("link-") && localStorage.getItem("linkKey") !== key));
+  useLinkEffect(() => {
+    if (!exchange) return;
+    linkApi.post("/marks/link-login", { token: key }, { auth: false }).then((d) => {
+      localStorage.setItem("token", d.access_token);
+      localStorage.setItem("user", JSON.stringify({ username: d.username, role: d.role }));
+      localStorage.setItem("linkKey", key);
+      window.location.reload();
+    }).catch((e) => setProblem(e.message));
+  }, [exchange, key]);
+  if (exchange) return <p style={{ padding: 24 }}>{problem || "Opening your marks sheet..."}</p>;
   return user ? <StreamSheet /> : <Login />;
 }
 
