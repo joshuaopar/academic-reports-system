@@ -51,6 +51,7 @@ def on_startup():
     ensure_schema()
     seed_admin()
     seed_structure()
+    fix_sequences()
 
 
 def ensure_schema():
@@ -110,3 +111,19 @@ def seed_structure():
                 marks = ", ".join(":" + c for c in row)
                 conn.execute(text(f"insert into {table} ({cols}) values ({marks})"), row)
     print("School structure loaded.")
+
+
+def fix_sequences():
+    """Postgres only: after rows were inserted with fixed ids, move each id counter past them."""
+    from sqlalchemy import text
+    if engine.dialect.name != "postgresql":
+        return
+    for table in Base.metadata.sorted_tables:
+        if "id" not in table.c:
+            continue
+        try:
+            with engine.begin() as conn:
+                conn.execute(text(
+                    f"select setval(pg_get_serial_sequence('\"{table.name}\"', 'id'), coalesce((select max(id) from \"{table.name}\"), 1))"))
+        except Exception:
+            pass

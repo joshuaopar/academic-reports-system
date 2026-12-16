@@ -406,10 +406,12 @@ def _link_for(db, stream):
     import secrets
     row = db.get(StreamLink, stream.id)
     if not row:
-        user = User(username=f"link-stream-{stream.id}", hashed_password=hash_password(secrets.token_urlsafe(32)),
-                    role=UserRole.CLASS_TEACHER)
-        db.add(user)
-        db.flush()
+        user = db.query(User).filter(User.username == f"link-stream-{stream.id}").first()
+        if not user:
+            user = User(username=f"link-stream-{stream.id}", hashed_password=hash_password(secrets.token_urlsafe(32)),
+                        role=UserRole.CLASS_TEACHER)
+            db.add(user)
+            db.flush()
         row = StreamLink(stream_id=stream.id, token=secrets.token_urlsafe(24), user_id=user.id)
         db.add(row)
     for sub in db.query(Subject).filter(Subject.school_class_id == stream.school_class_id):
@@ -422,9 +424,16 @@ def _link_for(db, stream):
 
 @router.get("/links", dependencies=[Depends(boss)])
 def stream_links(db: Session = Depends(get_db)):
+    from sqlalchemy.exc import IntegrityError
     out = []
     for st in db.query(Stream).order_by(Stream.school_class_id, Stream.name):
-        row = _link_for(db, st)
+        try:
+            row = _link_for(db, st)
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            row = _link_for(db, st)
+            db.commit()
         out.append({"id": st.id, "name": f"{db.get(SchoolClass, st.school_class_id).name} {st.name}", "token": row.token})
     db.commit()
     return out

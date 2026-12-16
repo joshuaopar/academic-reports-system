@@ -336,12 +336,12 @@ def term_years(db: Session = Depends(get_db)):
     this_year = date.today().year
     for y in (this_year, this_year + 1):
         db.execute(text(
-            "insert into academic_years (year, is_current) select :y, 0 where not exists "
+            "insert into academic_years (year, is_current) select :y, false where not exists "
             "(select 1 from academic_years where cast(year as integer) = :y)"), {"y": y})
         for name in ("Term 1", "Term 2", "Term 3"):
             db.execute(text(
                 "insert into terms (academic_year_id, name, is_current) "
-                "select y.id, :n, 0 from academic_years y where cast(y.year as integer) = :y "
+                "select y.id, :n, false from academic_years y where cast(y.year as integer) = :y "
                 "and not exists (select 1 from terms t where t.academic_year_id = y.id and t.name = :n)"),
                 {"y": y, "n": name})
     db.commit()
@@ -357,12 +357,12 @@ def term_years(db: Session = Depends(get_db)):
 def open_year(year: int, db: Session = Depends(get_db)):
     if 2026 <= year <= 9999:
         db.execute(text(
-            "insert into academic_years (year, is_current) select :y, 0 where not exists "
+            "insert into academic_years (year, is_current) select :y, false where not exists "
             "(select 1 from academic_years where cast(year as integer) = :y)"), {"y": year})
         for name in ("Term 1", "Term 2", "Term 3"):
             db.execute(text(
                 "insert into terms (academic_year_id, name, is_current) "
-                "select y.id, :n, 0 from academic_years y where cast(y.year as integer) = :y "
+                "select y.id, :n, false from academic_years y where cast(y.year as integer) = :y "
                 "and not exists (select 1 from terms t where t.academic_year_id = y.id and t.name = :n)"),
                 {"y": year, "n": name})
         db.commit()
