@@ -11,6 +11,7 @@ const CSS = `
 .lg-eye{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:.6rem;color:#6e6e73;transition:background .15s,color .15s}
 .lg-eye:hover{background:rgba(0,0,0,.06);color:#1d1d1f}
 .lg-eye:focus-visible{outline:2px solid #0071e3}
+.lg-medal{position:relative;z-index:1;width:5rem;height:5rem;border-radius:50%;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.12),0 0 0 1px rgba(0,0,0,.05);display:grid;place-items:center;overflow:hidden}
 .lg-words{position:relative;display:block;height:1.5em;margin-top:.1rem}
 .lg-words span{position:absolute;left:0;right:0;text-align:center;opacity:0;color:#0071e3;font-weight:600}
 @media (prefers-reduced-motion:no-preference){
@@ -20,6 +21,8 @@ const CSS = `
   @keyframes lg-drift{50%{transform:translate(4%,-5%) scale(1.12)}}
   @keyframes lg-shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
   @keyframes lg-spin{to{transform:rotate(360deg)}}
+  @keyframes lg-zoom{0%{transform:scale(1);opacity:1;filter:blur(0)}70%{opacity:1}100%{transform:scale(9);opacity:0;filter:blur(2px)}}
+  .lg-zoom{animation:lg-zoom .6s cubic-bezier(.55,0,.85,.35) forwards;pointer-events:none}
   @keyframes lg-cycle{0%{opacity:0;transform:translateY(8px)}6%,28%{opacity:1;transform:none}34%,100%{opacity:0;transform:translateY(-8px)}}
   .lg-card{animation:lg-rise .45s cubic-bezier(.2,.8,.2,1) both}
   .lg-head{animation:lg-rise .45s .05s cubic-bezier(.2,.8,.2,1) both}
@@ -57,6 +60,9 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const page = useRef(null);
+  const badge = useRef(null);
+  const [zoom, setZoom] = useState(false);
+  const [origin, setOrigin] = useState("50% 30%");
 
   useEffect(() => {
     const el = page.current;
@@ -79,7 +85,12 @@ export default function Login() {
     setLoading(true);
     try {
       await login(username, password);
-      if (!/^\/(enter|sheet)\//.test(window.location.pathname)) navigate("/");
+      if (/^\/(enter|sheet)\//.test(window.location.pathname)) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !badge.current) return navigate("/");
+      const box = badge.current.getBoundingClientRect();
+      setOrigin(`${box.left + box.width / 2}px ${box.top + box.height / 2}px`);
+      setZoom(true);
+      setTimeout(() => navigate("/"), 560);
     } catch (err) {
       setError(err.message);
       setShake((n) => n + 1);
@@ -93,7 +104,7 @@ export default function Login() {
   );
 
   return (
-    <div className="lg-page" ref={page}>
+    <div className={`lg-page ${zoom ? "lg-zoom" : ""}`} ref={page} style={{ transformOrigin: origin }}>
       <style>{CSS}</style>
       {orb({ width: 420, height: 420, top: "-8%", left: "-6%", background: "rgba(0,113,227,.30)" }, -50)}
       {orb({ width: 360, height: 360, bottom: "-10%", right: "-4%", background: "rgba(201,167,90,.34)", animationDelay: "-5s" }, 40)}
@@ -101,9 +112,9 @@ export default function Login() {
 
       <div className="lg-wrap">
         <div className="text-center mb-7 lg-head">
-          <div className="relative w-16 h-16 mx-auto mb-3">
+          <div ref={badge} className="relative w-20 h-20 mx-auto mb-3 lg-badge">
             <span className="lg-ringfx" />
-            <img src="/badge.jpg" alt="School badge" className="lg-badge relative w-16 h-16 object-contain mx-auto" />
+            <div className="lg-medal"><img src="/badge.jpg" alt="School badge" className="w-14 h-14 object-contain" /></div>
           </div>
           <h1 className="text-2xl font-semibold text-ink tracking-tight">Novic Day and Boarding Primary School</h1>
           <p className="text-muted text-sm mt-1">Report Card System</p>
@@ -133,7 +144,7 @@ export default function Login() {
             {caps && <p className="text-xs text-amber-700 mt-1.5">Caps Lock is on.</p>}
           </div>
 
-          <button type="submit" disabled={loading}
+          <button type="submit" disabled={loading || zoom}
             className="lg-btn w-full bg-school hover:bg-school-dark text-white rounded-xl py-3 text-base font-medium disabled:opacity-60 flex items-center justify-center gap-2">
             {loading && <span className="lg-spin inline-block w-4 h-4 rounded-full border-2 border-white/40 border-t-white" />}
             {loading ? "Signing in..." : "Sign in"}

@@ -53,8 +53,7 @@ function groupSubjects(data) {
 function assignmentsOf(data, value) {
   const out = [];
   for (const g of groupSubjects(data)) {
-    const streamIds = value.streams[g.cls] ?? g.streams.map((s) => s.id);
-    for (const i of g.items) if (value.subjects.includes(i.id)) out.push({ subject_id: i.id, stream_ids: streamIds });
+    for (const i of g.items) if (value.subjects.includes(i.id)) out.push({ subject_id: i.id, stream_ids: value.streams[`s${i.id}`] ?? value.streams[g.cls] ?? g.streams.map((s) => s.id) });
   }
   return out;
 }
@@ -65,13 +64,10 @@ function valueFor(data, limits, t) {
   for (const g of groupSubjects(data)) {
     const mine = g.items.filter((i) => t.subjects.includes(i.id));
     if (!mine.length) continue;
-    const union = new Set();
     for (const i of mine) {
       const rows = limits.filter((r) => r[0] === t.user_id && r[1] === i.id);
-      if (rows.length) rows.forEach((r) => union.add(r[2]));
-      else g.streams.forEach((s) => union.add(s.id));
+      if (rows.length) streams[`s${i.id}`] = rows.map((r) => r[2]);
     }
-    streams[g.cls] = [...union];
   }
   const own = data.streams.find((s) => s.teacher === t.id);
   return { stream_id: own ? String(own.id) : "", subjects: [...t.subjects], streams };
@@ -84,15 +80,15 @@ function Picker({ data, value, onChange, withClass }) {
   const streamGroups = groupStreams(data.streams);
   const chosen = data.streams.find((s) => String(s.id) === String(value.stream_id));
   const chosenClass = chosen ? classOf(chosen.name) : "";
-  const selectedFor = (g) => value.streams[g.cls] ?? g.streams.map((s) => s.id);
+  const streamsOf = (g, i) => value.streams[`s${i.id}`] ?? value.streams[g.cls] ?? g.streams.map((s) => s.id);
 
   const toggleSubject = (id) =>
     onChange({ ...value, subjects: value.subjects.includes(id) ? value.subjects.filter((x) => x !== id) : [...value.subjects, id] });
-  const toggleStream = (g, sid) => {
-    const cur = selectedFor(g);
+  const toggleStream = (g, i, sid) => {
+    const cur = streamsOf(g, i);
     const next = cur.includes(sid) ? cur.filter((x) => x !== sid) : [...cur, sid];
     if (next.length === 0) return; // at least one stream stays ticked
-    onChange({ ...value, streams: { ...value.streams, [g.cls]: next } });
+    onChange({ ...value, streams: { ...value.streams, [`s${i.id}`]: next } });
   };
   const chooseClass = (e) => {
     const id = e.target.value;
@@ -126,7 +122,6 @@ function Picker({ data, value, onChange, withClass }) {
         </p>
         {groups.length === 0 && <p className="text-sm text-muted">No subjects found yet.</p>}
         {groups.map((g) => {
-          const picked = selectedFor(g);
           const count = g.items.filter((i) => value.subjects.includes(i.id)).length;
           return (
             <details key={`${g.cls}-${chosenClass}`} open={g.cls === chosenClass || count > 0} className="mb-2 rounded-xl border border-gray-200 px-3 py-2">
@@ -135,17 +130,6 @@ function Picker({ data, value, onChange, withClass }) {
                 {g.streams.length > 0 && <span className="ml-2 text-xs font-normal text-muted">streams {g.streams.map((s) => s.short).join(", ")}</span>}
                 {count > 0 && <span className="ml-2 text-xs text-school">{count} ticked</span>}
               </summary>
-              {g.streams.length > 1 && (
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-muted">Teaching in:</span>
-                  {g.streams.map((s) => (
-                    <label key={s.id} className={chip(picked.includes(s.id))}>
-                      <input type="checkbox" checked={picked.includes(s.id)} onChange={() => toggleStream(g, s.id)} />
-                      {g.cls} {s.short}
-                    </label>
-                  ))}
-                </div>
-              )}
               <div className="flex flex-wrap gap-2 mt-2">
                 {g.items.map((i) => (
                   <label key={i.id} className={chip(value.subjects.includes(i.id))}>
@@ -154,6 +138,17 @@ function Picker({ data, value, onChange, withClass }) {
                   </label>
                 ))}
               </div>
+              {g.streams.length > 1 && g.items.filter((i) => value.subjects.includes(i.id)).map((i) => (
+                <div key={i.id} className="mt-2 flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-medium text-ink w-32">{i.label} in</span>
+                  {g.streams.map((s) => (
+                    <label key={s.id} className={chip(streamsOf(g, i).includes(s.id))}>
+                      <input type="checkbox" checked={streamsOf(g, i).includes(s.id)} onChange={() => toggleStream(g, i, s.id)} />
+                      {g.cls} {s.short}
+                    </label>
+                  ))}
+                </div>
+              ))}
             </details>
           );
         })}

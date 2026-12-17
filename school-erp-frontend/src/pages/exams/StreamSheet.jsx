@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { api } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
+import ClassList from "./ClassList";
 
 const EXAMS = { 1: "Month 1", 2: "Month 2", end: "End of term" };
 const STATUS_TEXT = {
@@ -118,27 +119,46 @@ export default function StreamSheet() {
     }
   }
 
-  // ---- Divisions (live, include marks not yet sent) ----
-  // P4 to P7: English, Maths, SST and Science. Classes without those four: all subjects on the sheet.
+  // ---- Totals, aggregates and divisions (live, include marks not yet sent) ----
+  // P1 to P3: total out of 600 (same bands as the report). P4 to P7: aggregates from English, Maths, SST and Science.
+  const lower = /^p\.?\s*[123]$/i.test(data.stream.class_name);
   const coreCols = CORE.map((re) => data.subjects.find((s) => re.test(s.name)));
   const hasCore = coreCols.every(Boolean) && new Set(coreCols.map((s) => s.id)).size === 4;
-  const divCols = hasCore ? coreCols : data.subjects;
-  const canDivide = boss && divCols.length > 0;
+  const divCols = hasCore && !lower ? coreCols : data.subjects;
+  const isLink = String(user.username || "").startsWith("link-");
+  const canDivide = (boss || isLink) && divCols.length > 0;
+  const lowerDiv = (n) => (n >= 500 ? "1" : n >= 400 ? "2" : n >= 300 ? "3" : n >= 200 ? "4" : "U");
   const info = {};
+  const stats = {};
   const tally = { 1: 0, 2: 0, 3: 0, 4: 0, U: 0, missing: 0 };
   if (canDivide) {
     for (const l of data.learners) {
-      let points = 0, filled = 0;
+      let points = 0, filled = 0, total = 0;
       for (const s of divCols) {
         const v = cell(s.id, l.id);
-        if (valid(v)) { points += POINTS[gradeFor(v)]; filled++; }
+        if (valid(v)) { points += POINTS[gradeFor(v)]; total += Number(v); filled++; }
       }
-      const agg = hasCore ? points : Math.round((points / divCols.length) * 4);
-      const div = filled === divCols.length ? divisionFor(agg) : "";
+      const done = filled === divCols.length;
+      const agg = lower || !done ? "" : hasCore ? points : Math.round((points / divCols.length) * 4);
+      const div = !done ? "" : lower ? lowerDiv(total) : divisionFor(agg);
+      stats[l.id] = { total: filled ? total : "", agg, div };
       info[l.id] = div;
       tally[div || "missing"]++;
     }
   }
+  const finished = data.learners.filter((l) => stats[l.id]?.div);
+  const positionOf = (l) => 1 + finished.filter((x) => stats[x.id].total > stats[l.id].total).length;
+  const printRows = data.learners.map((l) => ({
+    id: l.id, name: l.name, adm: l.adm,
+    marks: data.subjects.map((s) => cell(s.id, l.id)),
+    total: stats[l.id]?.total ?? "", agg: stats[l.id]?.agg ?? "", div: stats[l.id]?.div ?? "",
+    pos: stats[l.id]?.div ? positionOf(l) : "",
+  })).sort((x, y) => (x.pos || 9999) - (y.pos || 9999));
+  const GRADE_LIST = ["D1", "D2", "C3", "C4", "C5", "C6", "P7", "P8", "F9"];
+  const dist = data.subjects.map((s) => {
+    const got = data.learners.map((l) => cell(s.id, l.id)).filter(valid).map(gradeFor);
+    return { name: s.name, counts: GRADE_LIST.map((g) => got.filter((x) => x === g).length), total: got.length };
+  });
 
   const block = (label, n, tone) => (
     <div key={label} className={`rounded-xl px-3 py-2 text-center ${tone}`}>
@@ -234,7 +254,7 @@ export default function StreamSheet() {
                   {block("Missing marks", tally.missing, "bg-gray-100 text-gray-700")}
                 </div>
                 <p className="text-xs text-muted">
-                  {hasCore
+                  {lower ? "Total is out of 600 and Division follows the report card: 500 and above Division 1, 400 Division 2, 300 Division 3, 200 Division 4." : hasCore
                     ? "Division uses English, Maths, SST and Science. Learners missing any of these four are counted under Missing marks, not Ungraded."
                     : `This class does not have English, Maths, SST and Science, so divisions are worked out from all ${divCols.length} subjects on the sheet (average grade points x 4, same limits as the upper classes). Learners missing any subject are counted under Missing marks.`}
                 </p>
@@ -265,9 +285,14 @@ export default function StreamSheet() {
                     <div className="font-medium text-ink leading-tight">{r + 1}. {l.name}</div>
                     <div className="text-xs text-muted">{l.adm}</div>
                   </div>
-                  {canDivide && (info[l.id]
-                    ? <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${DIV_TONE[info[l.id]]}`}>Div {info[l.id]}</span>
-                    : <span className="shrink-0 text-xs text-muted">Div -</span>)}
+                  {canDivide && (
+                    <div className="shrink-0 text-right text-xs">
+                      <div className="text-muted">Total {stats[l.id].total === "" ? "-" : stats[l.id].total}{stats[l.id].agg !== "" ? ` · Agg ${stats[l.id].agg}` : ""}</div>
+                      {info[l.id]
+                        ? <span className={`rounded-full px-2 py-0.5 font-semibold ${DIV_TONE[info[l.id]]}`}>Div {info[l.id]}</span>
+                        : <span className="text-muted">Div -</span>}
+                    </div>
+                  )}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {data.subjects.map((s, c) => {
@@ -315,9 +340,9 @@ export default function StreamSheet() {
                   {data.subjects.map((s) => (
                     <th key={s.id} className="sticky top-0 z-10 bg-gray-50 px-2 py-2 border-b border-gray-200 text-xs font-semibold min-w-[5rem]">{s.name}</th>
                   ))}
-                  {canDivide && (
-                    <th className="sticky top-0 z-10 bg-gray-100 px-2 py-2 border-b border-gray-200 text-xs font-semibold min-w-[3.5rem]">Div</th>
-                  )}
+                  {canDivide && ["Total", ...(lower ? [] : ["Agg"]), "Div"].map((h) => (
+                    <th key={h} className="sticky top-0 z-10 bg-gray-100 px-2 py-2 border-b border-gray-200 text-xs font-semibold min-w-[3.5rem]">{h}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
@@ -358,6 +383,12 @@ export default function StreamSheet() {
                       );
                     })}
                     {canDivide && (
+                      <td className="px-2 py-1 border-b border-gray-100 text-center bg-gray-50 font-semibold">{stats[l.id].total === "" ? "-" : stats[l.id].total}</td>
+                    )}
+                    {canDivide && !lower && (
+                      <td className="px-2 py-1 border-b border-gray-100 text-center bg-gray-50 font-semibold">{stats[l.id].agg === "" ? "-" : stats[l.id].agg}</td>
+                    )}
+                    {canDivide && (
                       <td className="px-2 py-1 border-b border-gray-100 text-center bg-gray-50">
                         {info[l.id]
                           ? <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${DIV_TONE[info[l.id]]}`}>{info[l.id]}</span>
@@ -387,7 +418,12 @@ export default function StreamSheet() {
           </table>
         </div>
 
+        <ClassList title={title} subjects={data.subjects} rows={printRows} dist={dist} showAgg={canDivide && !lower} showDiv={canDivide} />
+
         <div className="sticky bottom-0 z-30 -mx-3 sm:mx-0 px-3 sm:px-0 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pb-0 bg-canvas/95 sm:bg-transparent border-t border-gray-200 sm:border-0 flex flex-wrap gap-2">
+          {data.learners.length > 0 && data.subjects.length > 0 && (
+            <button className={ghost} onClick={() => window.print()}>Print class list</button>
+          )}
           {editable && data.subjects.length > 0 && (
             <button className={btn} disabled={busy || !online || changes.length === 0} onClick={send}>
               Send marks{changes.length ? ` (${changes.length})` : ""}
