@@ -1,3 +1,4 @@
+import { shrinkPhoto } from "../../utils/shrinkPhoto";
 import EditStudentModal from "./EditStudentModal";
 import { useEffect, useState } from "react";
 import { api } from "../../api/client";
@@ -104,7 +105,7 @@ export default function StudentsPage() {
       if (photoFile && created && created.id) {
         try {
           const fd = new FormData();
-          fd.append("file", photoFile);
+          fd.append("file", await shrinkPhoto(photoFile), "photo.jpg");
           const res = await fetch(`${import.meta.env.VITE_API_URL}/students/${created.id}/photo`, {
             method: "POST",
             headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },

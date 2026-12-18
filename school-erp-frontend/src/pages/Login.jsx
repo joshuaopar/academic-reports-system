@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 
 const CSS = `
 .lg-page{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;overflow:hidden;background:#f5f5f7}
-.lg-orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;will-change:transform}
+.lg-orb{position:absolute;border-radius:50%;pointer-events:none;will-change:transform}
 .lg-wrap{position:relative;width:100%;max-width:24rem}
 .lg-input{width:100%;border-radius:.75rem;background:#f5f5f7;border:1px solid transparent;padding:.8rem 1rem;font-size:1rem;transition:box-shadow .2s,background .2s,border-color .2s}
 .lg-input:focus{outline:none;background:#fff;border-color:rgba(0,113,227,.45);box-shadow:0 0 0 4px rgba(0,113,227,.14)}
@@ -21,8 +21,11 @@ const CSS = `
   @keyframes lg-drift{50%{transform:translate(4%,-5%) scale(1.12)}}
   @keyframes lg-shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
   @keyframes lg-spin{to{transform:rotate(360deg)}}
-  @keyframes lg-zoom{0%{transform:scale(1);opacity:1;filter:blur(0)}70%{opacity:1}100%{transform:scale(9);opacity:0;filter:blur(2px)}}
-  .lg-zoom{animation:lg-zoom .6s cubic-bezier(.55,0,.85,.35) forwards;pointer-events:none}
+  @keyframes lg-zoom{0%{transform:scale(1);opacity:1}60%{opacity:1}100%{transform:scale(7);opacity:0}}
+  .lg-zoom{pointer-events:none}
+  .lg-zoom .lg-wrap{will-change:transform,opacity;animation:lg-zoom .48s cubic-bezier(.55,0,.85,.35) forwards} /* lg-wrap-zoom */
+  .lg-zoom .lg-orb{animation:none;opacity:0;transition:opacity .35s}
+  .lg-zoom .lg-badge,.lg-zoom .lg-ringfx,.lg-zoom .lg-words span{animation:none}
   @keyframes lg-cycle{0%{opacity:0;transform:translateY(8px)}6%,28%{opacity:1;transform:none}34%,100%{opacity:0;transform:translateY(-8px)}}
   .lg-card{animation:lg-rise .45s cubic-bezier(.2,.8,.2,1) both}
   .lg-head{animation:lg-rise .45s .05s cubic-bezier(.2,.8,.2,1) both}
@@ -62,6 +65,7 @@ export default function Login() {
   const page = useRef(null);
   const badge = useRef(null);
   const [zoom, setZoom] = useState(false);
+  const wrap = useRef(null);
   const [origin, setOrigin] = useState("50% 30%");
 
   useEffect(() => {
@@ -88,9 +92,10 @@ export default function Login() {
       if (/^\/(enter|sheet)\//.test(window.location.pathname)) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !badge.current) return navigate("/");
       const box = badge.current.getBoundingClientRect();
-      setOrigin(`${box.left + box.width / 2}px ${box.top + box.height / 2}px`);
+      const area = wrap.current.getBoundingClientRect();
+      setOrigin(`${box.left + box.width / 2 - area.left}px ${box.top + box.height / 2 - area.top}px`);
       setZoom(true);
-      setTimeout(() => navigate("/"), 560);
+      setTimeout(() => navigate("/"), 440);
     } catch (err) {
       setError(err.message);
       setShake((n) => n + 1);
@@ -100,17 +105,17 @@ export default function Login() {
   }
 
   const orb = (style, depth) => (
-    <div className="lg-orb" style={{ ...style, translate: `calc(var(--mx, 0) * ${depth}px) calc(var(--my, 0) * ${depth}px)` }} />
+    <div className="lg-orb" style={{ ...style, background: `radial-gradient(circle, ${style.background} 0%, rgba(255,255,255,0) 68%)`, translate: `calc(var(--mx, 0) * ${depth}px) calc(var(--my, 0) * ${depth}px)` }} />
   );
 
   return (
-    <div className={`lg-page ${zoom ? "lg-zoom" : ""}`} ref={page} style={{ transformOrigin: origin }}>
+    <div className={`lg-page ${zoom ? "lg-zoom" : ""}`} ref={page}>
       <style>{CSS}</style>
       {orb({ width: 420, height: 420, top: "-8%", left: "-6%", background: "rgba(0,113,227,.30)" }, -50)}
       {orb({ width: 360, height: 360, bottom: "-10%", right: "-4%", background: "rgba(201,167,90,.34)", animationDelay: "-5s" }, 40)}
       {orb({ width: 300, height: 300, top: "35%", right: "28%", background: "rgba(74,31,36,.16)", animationDelay: "-9s" }, 70)}
 
-      <div className="lg-wrap">
+      <div className="lg-wrap" ref={wrap} style={{ transformOrigin: origin }}>
         <div className="text-center mb-7 lg-head">
           <div ref={badge} className="relative w-20 h-20 mx-auto mb-3 lg-badge">
             <span className="lg-ringfx" />

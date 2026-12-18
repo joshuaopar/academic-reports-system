@@ -11,6 +11,8 @@ from app import models
 app = FastAPI(title="School ERP API")
 from app.routers import marks_flow
 app.include_router(marks_flow.router)
+from app.routers import photos
+app.include_router(photos.router)
 from app.routers import calendar as school_calendar
 app.include_router(school_calendar.router)
 from app.routers import inventory

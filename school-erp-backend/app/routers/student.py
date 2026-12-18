@@ -118,13 +118,8 @@ def upload_student_photo(student_id: int, file: UploadFile = File(...), db: Sess
     if ext not in allowed_extensions:
         raise HTTPException(status_code=400, detail="Only jpg, jpeg, png, webp files are allowed")
 
-    filename = f"{student_id}_{uuid.uuid4().hex[:8]}{ext}"
-    filepath = os.path.join("uploads", "student_photos", filename)
-
-    with open(filepath, "wb") as f:
-        f.write(file.file.read())
-
-    student.photo_url = f"/uploads/student_photos/{filename}"
+    from app.routers.photos import save_photo
+    student.photo_url = save_photo(db, student_id, file.file.read(), ext)
     db.commit()
     db.refresh(student)
     return student

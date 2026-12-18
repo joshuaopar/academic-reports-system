@@ -1,3 +1,4 @@
+import { shrinkPhoto } from "../../utils/shrinkPhoto";
 import { useState } from "react";
 import { api } from "../../api/client";
 
@@ -20,6 +21,8 @@ const input = "mt-1 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-ba
 
 export default function EditStudentModal({ student, classes, streams, onClose, onSaved }) {
   const current = streams.find((st) => st.id === student.stream_id);
+  const [photoUrl, setPhotoUrl] = useState(student.photo_url || "");
+  const [photoMsg, setPhotoMsg] = useState("");
   const [classId, setClassId] = useState(current ? String(current.school_class_id) : "");
   const [form, setForm] = useState({
     full_name: student.full_name || "",
@@ -52,6 +55,25 @@ export default function EditStudentModal({ student, classes, streams, onClose, o
     }
   }
 
+  async function changePhoto(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoMsg("Uploading...");
+    try {
+      const fd = new FormData();
+      fd.append("file", await shrinkPhoto(file), "photo.jpg");
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/students/${student.id}/photo`, {
+        method: "POST", headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }, body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "The photo could not be uploaded");
+      setPhotoUrl(data.photo_url);
+      setPhotoMsg("Photo saved.");
+    } catch (err) {
+      setPhotoMsg(err.message || "The photo could not be uploaded");
+    }
+  }
+
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   return (
@@ -66,6 +88,16 @@ export default function EditStudentModal({ student, classes, streams, onClose, o
         </div>
 
         {error && <div className="rounded-lg bg-red-50 text-red-700 text-sm px-3 py-2">{error}</div>}
+
+        <div className="flex items-center gap-3">
+          <span className="w-16 h-16 rounded-full bg-gray-100 overflow-hidden grid place-items-center text-xs text-muted shrink-0">
+            {photoUrl ? <img src={`${import.meta.env.VITE_API_URL}${photoUrl}`} alt="" className="w-full h-full object-cover" /> : "No photo"}
+          </span>
+          <label className="text-xs text-muted">Photo
+            <input type="file" accept="image/*" onChange={changePhoto} className="block mt-1 text-sm text-ink" />
+            {photoMsg && <span className="block mt-1 text-xs text-ink">{photoMsg}</span>}
+          </label>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="text-xs text-muted sm:col-span-2">Full name
