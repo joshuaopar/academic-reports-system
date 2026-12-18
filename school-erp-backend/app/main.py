@@ -37,6 +37,8 @@ app.include_router(reconciliation.router)
 app.include_router(discount.router)
 app.include_router(dunning.router)
 app.include_router(finance_reports.router)
+from app.routers import promotion
+app.include_router(promotion.router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -54,6 +56,8 @@ def on_startup():
     seed_admin()
     seed_structure()
     fix_sequences()
+    from app.routers.promotion import run_auto
+    run_auto()
 
 
 def ensure_schema():

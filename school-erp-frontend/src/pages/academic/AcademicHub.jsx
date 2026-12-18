@@ -3,6 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import AcademicCurriculum from "./AcademicCurriculum";
 import ExamsPage from "../exams/ExamsPage";
 import CalendarTab from "./CalendarTab";
+import PromotionTab from "./PromotionTab";
 import AttendancePage from "../attendance/AttendancePage";
 import StudentsPage from "../students/StudentsPage";
 
@@ -14,6 +15,7 @@ const TABS = [
   { key: "curriculum", label: "Curriculum", roles: MANAGEMENT, Component: AcademicCurriculum },
   { key: "exams", label: "Exams & Results", roles: TEACHING, Component: ExamsPage },
   { key: "calendar", label: "Calendar", roles: ["admin", "head_teacher"], Component: CalendarTab },
+  { key: "promotion", label: "Promotion", roles: ["admin", "head_teacher"], Component: PromotionTab },
 ];
 
 export default function AcademicHub() {

@@ -1,7 +1,7 @@
 // Rules for promotion and the automatic comments. Change the numbers below if your school's rule differs.
 export const PASS = {
   upperMaxDivision: 3, // P4 to P7: Division 1, 2 or 3 is promoted
-  lowerMinTotal: 300,  // P1 to P3: a total of 300 or more out of 600 is promoted
+  lowerMinTotal: 200,  // a total of 200 or more is promoted (P1 to P7)
 };
 
 const RANK = { "1": 1, "2": 2, "3": 3, "4": 4, U: 5 };
@@ -29,7 +29,7 @@ export function nextClassName(name = "") {
 export function promotionFor({ className, lower, division, total, hasMarks }) {
   if (!hasMarks) return "";
   if (!lower && !division) return ""; // P4 to P7 need all four core subjects
-  const passed = lower ? total >= PASS.lowerMinTotal : (RANK[division] || 9) <= PASS.upperMaxDivision;
+  const passed = Number(total) >= PASS.lowerMinTotal;
   const n = levelOf(className);
   const label = String(className || "").toUpperCase();
   if (!passed) return `ADVISED TO REPEAT ${label}`;

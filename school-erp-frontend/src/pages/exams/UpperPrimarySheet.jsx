@@ -29,7 +29,7 @@ export default function UpperPrimarySheet({ r, cfg, setCfg }) {
     subjects: r.subjects.map((s) => ({ name: s.subject, pct: (Number(s.marks) / (s.full_marks || 100)) * 100 })),
   });
   const showPromo = cfg.promo === "always" || (cfg.promo !== "never" && isFinalTerm(r.term_name));
-  const promo = showPromo ? promotionFor({ className: r.class_name, lower: false, division: end.division, hasMarks: end.total !== "" }) : "";
+  const promo = showPromo ? promotionFor({ className: r.class_name, lower: false, division: end.division, total: end.total, hasMarks: end.total !== "" }) : "";
 
   return (
     <div className="sheet"><div className="frame">
